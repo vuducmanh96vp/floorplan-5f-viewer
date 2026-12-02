@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>V6 — Hồ Sơ Kiến Trúc & Phối Cảnh 3D - Nhà 2 Mặt Tiền 5 Tầng (7.8m x 17.3m)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js cho Phối cảnh 3D -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono cho thông số kỹ thuật -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Nền lưới kiến trúc (Blueprint Grid) */
+        .architectural-grid {
+            background-color: #ffffff;
+            background-image: 
+                linear-gradient(to right, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+                linear-gradient(to right, rgba(148, 163, 184, 0.28) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.28) 1px, transparent 1px);
+            background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+        }
+        /* Hiệu ứng chọn phòng trên SVG */
+        .room-zone {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .room-zone:hover {
+            fill-opacity: 0.35;
+            stroke-width: 2.5;
+        }
+        .room-zone.active {
+            fill-opacity: 0.45;
+            stroke: #0284c7;
+            stroke-width: 3;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- HEADER STUDIO KIẾN TRÚC -->
+    <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
+        <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <!-- Logo & Tiêu đề dự án -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-400 shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-mono-tech uppercase tracking-wider px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">THỬA ĐẤT SỐ 253 • 104,0 M²</span>
+                        <span class="text-xs text-slate-400 font-mono-tech hidden sm:inline">TỶ LỆ CHUẨN 1:50</span>
+                    </div>
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight text-white mt-0.5">
+                        NHÀ PHỐ 2 MẶT TIỀN 5 TẦNG — ĐUA MẶT CHÍNH 1,4M • MẶT PHỤ 1,3M
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Thanh chuyển đổi 3 Tab chính -->
+            <nav class="flex bg-slate-800/90 p-1 rounded-xl border border-slate-700/80 overflow-x-auto">
+                <button onclick="switchTab('tab-plan')" id="btn-tab-plan" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-sky-600 text-white shadow-sm whitespace-nowrap">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
+                    1. Mặt bằng 5 Tầng (2D CAD)
+                </button>
+                <button onclick="switchTab('tab-3d')" id="btn-tab-3d" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-700/50 transition-all whitespace-nowrap">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
+                    2. Phối cảnh 3D Ngôi nhà 5 Tầng
+                </button>
+                <button onclick="switchTab('tab-tech')" id="btn-tab-tech" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-700/50 transition-all whitespace-nowrap">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"></path></svg>
+                    3. Mặt đứng & Chi tiết Kỹ thuật
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- THANH THÔNG SỐ NHANH (SUMMARY RIBBON) -->
+    <div class="bg-white border-b border-slate-200 px-4 py-2 text-xs">
+        <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2 text-slate-600">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <span><strong>Thửa đất T1:</strong> <span class="font-mono-tech text-slate-900">6,5m × 16,0m (104,0 m²)</span></span>
+                <span class="text-slate-300">|</span>
+                <span><strong>Sàn Đua T2–T5 (+1,4m chính / +1,3m phụ):</strong> <span class="font-mono-tech text-sky-700 font-semibold">7,8m × 17,4m (135,72 m²)</span></span>
+                <span class="text-slate-300">|</span>
+                <span><strong>Mặt hậu (Cạnh 1–2):</strong> <span class="font-mono-tech text-emerald-700 font-semibold">Rãnh thoát nước 1,0m</span></span>
+            </div>
+            <div class="text-slate-500 italic hidden md:block">
+                * Chọn từng tầng (T1–T5) và click vào phòng trên bản vẽ để xem chi tiết
+            </div>
+        </div>
+    </div>
+
+    <!-- NỘI DUNG CHÍNH (3 TABS) -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-5">
+
+        <!-- ===================================================================== -->
+        <!-- TAB 1: MẶT BẰNG KIẾN TRÚC 2D CHO TẤT CẢ 5 TẦNG                        -->
+        <!-- ===================================================================== -->
+        <section id="tab-plan" class="tab-content grid grid-cols-1 xl:grid-cols-12 gap-5">
+            
+            <!-- Cột trái: Khung bản vẽ kỹ thuật SVG (8/12 cột) -->
+            <div class="xl:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+                
+                <!-- Thanh chọn Tầng 1 - Tầng 5 -->
+                <div class="bg-slate-900 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800">
+                    <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+                        <span class="text-[11px] font-mono-tech uppercase text-slate-400 mr-1.5 whitespace-nowrap">CHỌN MẶT BẰNG:</span>
+                        <button onclick="selectFloor(1)" id="floor-btn-1" class="floor-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap">Tầng 1 (Khách - Bếp)</button>
+                        <button onclick="selectFloor(2)" id="floor-btn-2" class="floor-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-sky-600 text-white shadow-xs whitespace-nowrap">Tầng 2 (2 P.Ngủ)</button>
+                        <button onclick="selectFloor(3)" id="floor-btn-3" class="floor-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap">Tầng 3 (2 P.Ngủ)</button>
+                        <button onclick="selectFloor(4)" id="floor-btn-4" class="floor-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap">Tầng 4 (Giải trí & Spa)</button>
+                        <button onclick="selectFloor(5)" id="floor-btn-5" class="floor-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap">Tầng 5 (Thờ - Solar - Sân)</button>
+                    </div>
+                    <span id="current-floor-badge" class="text-[11px] font-mono-tech bg-sky-500/20 text-sky-300 border border-sky-500/30 px-2.5 py-1 rounded">
+                        SÀN: 7,8m × 17,4m (135,72m²)
+                    </span>
+                </div>
+
+                <!-- Thanh công cụ Layers & Zoom -->
+                <div class="bg-slate-50 border-b border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 mr-1">Layers:</span>
+                        
+                        <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-rose-400 cursor-pointer text-xs font-medium select-none shadow-xs">
+                            <input type="checkbox" id="layer-boundary" checked onchange="toggleLayer('boundary')" class="rounded text-rose-600 focus:ring-rose-500">
+                            <span class="w-2.5 h-0.5 bg-rose-500 border-b border-dashed border-rose-600 inline-block"></span>
+                            Ranh đất 6.5×16m
+                        </label>
+
+                        
+
+                        <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-amber-400 cursor-pointer text-xs font-medium select-none shadow-xs">
+                            <input type="checkbox" id="layer-dims" checked onchange="toggleLayer('dims')" class="rounded text-amber-600 focus:ring-amber-500">
+                            <span class="font-mono-tech text-[10px] text-slate-600">↔</span>
+                            Kích thước
+                        </label>
+
+                        
+
+                        
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="zoomSVG(1.15)" class="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700" title="Phóng to">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"></path></svg>
+                        </button>
+                        <button onclick="zoomSVG(0.87)" class="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700" title="Thu nhỏ">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM13 10H7"></path></svg>
+                        </button>
+                        <button onclick="resetSVGZoom()" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-xs font-medium text-slate-700">
+                            100%
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Vùng chứa SVG Bản vẽ 2D động theo từng tầng -->
+                <div id="svg-container" class="relative flex-1 architectural-grid overflow-auto flex items-center justify-center p-2 sm:p-4 min-h-[700px]">
+                    <!-- Hệ tọa độ SVG chuẩn:
+                         Tỷ lệ: 1 mét = 50px.
+                         - Sàn đua Tầng 2–5: 7.8m (390px) x 17.4m (870px).
+                         - Góc trên-trái sàn đua tại (140, 105) -> Góc dưới-phải tại (530, 975).
+                         - Ranh giới đất gốc 6.5m (325px) x 16.0m (800px):
+                           + Cạnh trái (Cạnh 2-3 giáp nhà cấp 4): x = 140
+                           + Cạnh phải đất (Cạnh 4-1 giáp sân vườn): x = 465 -> Đua 1.3m (65px) ra x = 530
+                           + Cạnh trên đất (Cạnh 3-4 giáp đường chính): y = 175 -> Đua 1.4m (70px) lên y = 105
+                           + Cạnh dưới đất (Cạnh 1-2 giáp rãnh 1m): y = 975 (Rãnh 1m từ y=975 đến y=1025)
+                    -->
+                    <svg id="floorplan-svg" viewBox="0 0 760 1120" class="w-full max-w-[740px] h-auto select-none transition-transform duration-200 origin-center">
+                        <defs>
+                            <pattern id="wall-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                                <line x1="0" y1="0" x2="0" y2="8" stroke="#334155" stroke-width="2.5" />
+                            </pattern>
+                            <pattern id="tile-grid" width="15" height="15" patternUnits="userSpaceOnUse">
+                                <path d="M 15 0 L 0 0 0 15" fill="none" stroke="#bae6fd" stroke-width="0.7"/>
+                            </pattern>
+                            <pattern id="drain-water" width="20" height="10" patternUnits="userSpaceOnUse">
+                                <path d="M 0 5 Q 5 2, 10 5 T 20 5" fill="none" stroke="#0284c7" stroke-width="1" stroke-opacity="0.5"/>
+                            </pattern>
+                            <pattern id="solar-grid" width="24" height="16" patternUnits="userSpaceOnUse">
+                                <rect x="1" y="1" width="22" height="14" fill="#1e3a8a" stroke="#60a5fa" stroke-width="0.8"/>
+                                <line x1="12" y1="1" x2="12" y2="15" stroke="#60a5fa" stroke-width="0.4"/>
+                            </pattern>
+                            <radialGradient id="plant-grad" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#4ade80" />
+                                <stop offset="70%" stop-color="#16a34a" />
+                                <stop offset="100%" stop-color="#14532d" />
+                            </radialGradient>
+                            <marker id="dim-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 2 L 10 5 L 0 8 z" fill="#475569" />
+                            </marker>
+                            <marker id="dim-arrow-red" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 2 L 10 5 L 0 8 z" fill="#e11d48" />
+                            </marker>
+                        </defs>
+
+                        <!-- KHUNG ĐỊNH HƯỚNG 4 CẠNH THỬA ĐẤT SỐ 253 (CỐ ĐỊNH TRÊN MỌI TẦNG) -->
+                        <g id="site-context-labels">
+                            <!-- Đỉnh thửa đất (1, 2, 3, 4) -->
+                            <circle cx="465" cy="975" r="5" fill="#e11d48"/><text x="453" y="968" font-size="10" font-weight="800" fill="#be123c">Đỉnh 1</text>
+                            <circle cx="140" cy="975" r="5" fill="#e11d48"/><text x="150" y="968" font-size="10" font-weight="800" fill="#be123c">Đỉnh 2</text>
+                            <circle cx="140" cy="175" r="5" fill="#e11d48"/><text x="150" y="190" font-size="10" font-weight="800" fill="#be123c">Đỉnh 3</text>
+                            <circle cx="465" cy="175" r="5" fill="#e11d48"/><text x="453" y="190" font-size="10" font-weight="800" fill="#be123c">Đỉnh 4</text>
+
+                            <!-- Cạnh 3-4: Mặt chính giáp đường (Phía trên) -->
+                            <rect x="110" y="10" width="460" height="30" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+                            <text x="340" y="29" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a" letter-spacing="1">CẠNH 3–4: MẶT CHÍNH GIÁP ĐƯỜNG (6,5m + ĐUA 1,4m = 17,4m DÀI)</text>
+                            
+                            <!-- Cạnh 4-1: Mặt phụ giáp đất sân vườn 254 (Bên phải) -->
+                            <g transform="translate(718, 540) rotate(90)">
+                                <rect x="-340" y="-15" width="680" height="30" rx="6" fill="#ecfdf5" stroke="#a7f3d0" stroke-dasharray="4 3"/>
+                                <text x="0" y="4" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065f46" letter-spacing="1">CẠNH 4–1: MẶT PHỤ ĐẤT SÂN VƯỜN THỬA 254 (ĐUA 1,3m → RỘNG 7,8m)</text>
+                            </g>
+
+                            <!-- Cạnh 2-3: Giáp nhà cấp 4 thửa 252 (Bên trái) -->
+                            <text x="122" y="575" text-anchor="middle" transform="rotate(-90, 122, 575)" font-size="10.5" font-weight="700" fill="#475569" letter-spacing="0.8">CẠNH 2–3: GIÁP NHÀ CẤP 4 THỬA 252 (TƯỜNG ĐẶC CHỊU LỰC 16,0m)</text>
+
+                            <!-- Cạnh 1-2: Giáp rãnh thoát nước 1,0m (Phía dưới) -->
+                            <rect x="140" y="979" width="325" height="46" fill="url(#drain-water)" stroke="#0284c7" stroke-width="1.2" stroke-dasharray="4 2"/>
+                            <text x="302" y="1006" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0369a1">CẠNH 1–2: RÃNH THOÁT NƯỚC CÔNG CỘNG RỘNG 1,0m (MỞ CỬA ĐỐI LƯU)</text>
+                        </g>
+
+                        <!-- VÙNG NỘI DUNG BẢN VẼ TỪNG TẦNG SẼ ĐƯỢC RENDER ĐỘNG BỞI JAVASCRIPT -->
+                        <g id="dynamic-floor-content"></g>
+
+                        <g id="core-circulation" onclick="selectRoom('core-elevator')" class="cursor-pointer">
+<rect x="146" y="473" width="44" height="209" fill="#f1f5f9" stroke="#64748b"/>
+<text x="168" y="578" text-anchor="middle" transform="rotate(-90, 168, 578)" font-size="7" font-weight="700" fill="#475569">CHIẾU NGHỈ</text>
+<rect x="190" y="473" width="132" height="45" fill="#fff" stroke="#334155"/>
+<rect x="190" y="637" width="132" height="45" fill="#fff" stroke="#334155"/>
+
+<line x1="203.2" y1="473" x2="203.2" y2="518" stroke="#94a3b8"/><line x1="203.2" y1="637" x2="203.2" y2="682" stroke="#94a3b8"/><line x1="216.4" y1="473" x2="216.4" y2="518" stroke="#94a3b8"/><line x1="216.4" y1="637" x2="216.4" y2="682" stroke="#94a3b8"/><line x1="229.6" y1="473" x2="229.6" y2="518" stroke="#94a3b8"/><line x1="229.6" y1="637" x2="229.6" y2="682" stroke="#94a3b8"/><line x1="242.8" y1="473" x2="242.8" y2="518" stroke="#94a3b8"/><line x1="242.8" y1="637" x2="242.8" y2="682" stroke="#94a3b8"/><line x1="256.0" y1="473" x2="256.0" y2="518" stroke="#94a3b8"/><line x1="256.0" y1="637" x2="256.0" y2="682" stroke="#94a3b8"/><line x1="269.2" y1="473" x2="269.2" y2="518" stroke="#94a3b8"/><line x1="269.2" y1="637" x2="269.2" y2="682" stroke="#94a3b8"/><line x1="282.4" y1="473" x2="282.4" y2="518" stroke="#94a3b8"/><line x1="282.4" y1="637" x2="282.4" y2="682" stroke="#94a3b8"/><line x1="295.6" y1="473" x2="295.6" y2="518" stroke="#94a3b8"/><line x1="295.6" y1="637" x2="295.6" y2="682" stroke="#94a3b8"/><line x1="308.8" y1="473" x2="308.8" y2="518" stroke="#94a3b8"/><line x1="308.8" y1="637" x2="308.8" y2="682" stroke="#94a3b8"/><path d="M 318 496 L 196 496" fill="none" stroke="#0284c7" stroke-width="1.6" marker-end="url(#dim-arrow)"/>
+<path d="M 196 660 L 318 660" fill="none" stroke="#0284c7" stroke-width="1.6" marker-end="url(#dim-arrow)"/>
+<text x="262" y="488" text-anchor="middle" font-size="6.5" font-weight="700" fill="#0369a1">VẾ LÊN</text>
+<text x="262" y="676" text-anchor="middle" font-size="6.5" font-weight="700" fill="#0369a1">VẾ VỀ SẢNH</text>
+<rect x="190" y="522" width="46" height="111" fill="#fefce8" stroke="#ca8a04" stroke-dasharray="3 2"/>
+<g transform="translate(238, 538)">
+<rect x="0" y="0" width="85" height="85" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+<line x1="6" y1="6" x2="79" y2="79" stroke="#475569" stroke-width="1.3"/><line x1="79" y1="6" x2="6" y2="79" stroke="#475569" stroke-width="1.3"/>
+<rect x="12" y="24" width="56" height="37" rx="3" fill="#0f172a" fill-opacity="0.9"/>
+<text x="40" y="40" text-anchor="middle" font-size="7.5" font-weight="700" fill="#38bdf8">THANG MÁY</text>
+<line x1="85" y1="22" x2="85" y2="63" stroke="#0284c7" stroke-width="3"/>
+<path d="M 74 42.5 L 94 42.5 M 89 38.5 L 94 42.5 L 89 46.5" fill="none" stroke="#0284c7" stroke-width="1.6"/>
+</g>
+</g>
+
+                        <!-- LAYER: HỘP GEN KỸ THUẬT TRỤC ĐỨNG XUYÊN 5 TẦNG (ĐẶT Ở MÉP SÀN TRONG 6.5m) -->
+                        
+
+                        <!-- LAYER: RANH GIỚI ĐẤT GỐC 6.5m x 16.0m (NÉT ĐỨT ĐỎ) -->
+                        <g id="group-boundary" pointer-events="none">
+                            <rect x="140" y="175" width="325" height="800" fill="none" stroke="#e11d48" stroke-width="2.2" stroke-dasharray="8 5"/>
+                            <rect x="215" y="166" width="175" height="17" rx="3" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+                            <text x="302" y="178" text-anchor="middle" font-size="7.8" font-weight="700" fill="#be123c">RANH ĐẤT GỐC 6,50m × 16,00m</text>
+                        </g>
+
+                        <!-- LAYER: THƯỚC ĐO KÍCH THƯỚC CHI TIẾT (DIMENSIONS) -->
+                        <g id="group-dims" pointer-events="none" font-family="JetBrains Mono, monospace">
+                            <!-- Kích thước ngang phía trên: Tổng 7.80m (6.50m + 1.30m) -->
+                            <line x1="140" y1="58" x2="530" y2="58" stroke="#0f172a" stroke-width="1.2" marker-start="url(#dim-arrow)" marker-end="url(#dim-arrow)"/>
+                            <line x1="140" y1="50" x2="140" y2="100" stroke="#94a3b8" stroke-width="0.8"/>
+                            <line x1="530" y1="50" x2="530" y2="100" stroke="#94a3b8" stroke-width="0.8"/>
+                            <rect x="295" y="48" width="80" height="18" fill="#ffffff"/>
+                            <text x="335" y="61" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">7,80m</text>
+
+                            <line x1="140" y1="82" x2="465" y2="82" stroke="#475569" stroke-width="1" marker-start="url(#dim-arrow)" marker-end="url(#dim-arrow)"/>
+                            <line x1="465" y1="75" x2="465" y2="170" stroke="#e11d48" stroke-width="0.8" stroke-dasharray="2 2"/>
+                            <rect x="272" y="73" width="60" height="16" fill="#ffffff"/>
+                            <text x="302" y="85" text-anchor="middle" font-size="9.5" font-weight="600" fill="#334155">6,50m</text>
+
+                            <line x1="465" y1="82" x2="530" y2="82" stroke="#e11d48" stroke-width="1.2" marker-start="url(#dim-arrow-red)" marker-end="url(#dim-arrow-red)"/>
+                            <rect x="474" y="73" width="46" height="16" fill="#fff1f2"/>
+                            <text x="497" y="85" text-anchor="middle" font-size="9.5" font-weight="700" fill="#e11d48">1,30m</text>
+
+                            <!-- Kích thước dọc bên trái: Tổng 17.40m (Đua 1.40m + 16.00m đất) -->
+                            <line x1="55" y1="105" x2="55" y2="975" stroke="#0f172a" stroke-width="1.2" marker-start="url(#dim-arrow)" marker-end="url(#dim-arrow)"/>
+                            <line x1="48" y1="105" x2="135" y2="105" stroke="#94a3b8" stroke-width="0.8"/>
+                            <line x1="48" y1="975" x2="135" y2="975" stroke="#94a3b8" stroke-width="0.8"/>
+                            <g transform="translate(45, 540) rotate(-90)">
+                                <rect x="-45" y="-10" width="90" height="20" fill="#ffffff"/>
+                                <text x="0" y="4" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">17,40m</text>
+                            </g>
+
+                            <!-- Phân đoạn dọc: 1.40m (Đua mặt chính) + 16.00m (Đất gốc) -->
+                            <line x1="88" y1="105" x2="88" y2="175" stroke="#e11d48" stroke-width="1.2" marker-start="url(#dim-arrow-red)" marker-end="url(#dim-arrow-red)"/>
+                            <line x1="82" y1="175" x2="135" y2="175" stroke="#e11d48" stroke-width="0.8" stroke-dasharray="2 2"/>
+                            <text x="80" y="144" text-anchor="end" font-size="9" font-weight="700" fill="#e11d48">1,40m</text>
+
+                            <line x1="88" y1="175" x2="88" y2="975" stroke="#475569" stroke-width="1" marker-start="url(#dim-arrow)" marker-end="url(#dim-arrow)"/>
+                            <text x="80" y="575" text-anchor="end" font-size="9.5" font-weight="600" fill="#334155">16,00m (Đất)</text>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- Chú giải ký hiệu bản vẽ (Legend Footer) -->
+                <div class="bg-slate-50 border-t border-slate-200 px-4 py-2.5 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11px] text-slate-600">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-4 h-2.5 bg-slate-700 inline-block"></span>
+                        <span>Tường chịu lực / Cột BTCT</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-5 border-b-2 border-dashed border-rose-600 inline-block"></span>
+                        <span>Ranh đất 6,5×16m</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 bg-amber-800 inline-block rounded-xs"></span>
+                        <span>Lam nhôm che WC</span>
+                    </div>
+                    
+                    
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 bg-sky-200 border border-sky-600 inline-block"></span>
+                        <span>Cửa kính / Vách tắm</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cột phải: Bảng thông số kỹ thuật & Chi tiết phòng đang chọn (4/12 cột) -->
+            <div class="xl:col-span-4 flex flex-col gap-5">
+                
+                <!-- Card 2: Bảng tổng hợp cơ cấu diện tích của Tầng đang chọn -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                    <h3 id="table-floor-title" class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        Bảng Thống Kê Diện Tích Tầng 2
+                    </h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-xs text-left">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-slate-500">
+                                    <th class="py-2 font-semibold">Không gian</th>
+                                    <th class="py-2 font-semibold">Kích thước</th>
+                                    <th class="py-2 font-semibold text-right">Diện tích</th>
+                                </tr>
+                            </thead>
+                            <tbody id="floor-area-tbody" class="divide-y divide-slate-100 font-mono-tech">
+                                <!-- Render động bằng JS -->
+                            </tbody>
+                            <tfoot>
+                                <tr class="border-t-2 border-slate-300 bg-slate-50 font-bold">
+                                    <td class="py-2.5 font-sans text-slate-900" colspan="2" id="floor-total-label">TỔNG DIỆN TÍCH SÀN TẦNG 2</td>
+                                    <td class="py-2.5 text-right font-mono-tech text-sky-700 text-sm" id="floor-total-area">135,72 m²</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 2: PHỐI CẢNH 3D NGÔI NHÀ 5 TẦNG (THREE.JS INTERACTIVE)            -->
+        <!-- ===================================================================== -->
+        <section id="tab-3d" class="tab-content hidden">
+            <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-xl overflow-hidden flex flex-col">
+                <!-- Thanh điều khiển 3D -->
+                <div class="bg-slate-800/90 border-b border-slate-700 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Mô hình Kiến trúc 3D (Thửa 253 • 5 Tầng)</span>
+                        <span class="text-xs text-slate-400 hidden xl:inline">• Kéo chuột trái để xoay | Cuộn chuột để phóng to/thu nhỏ</span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <!-- Nút Cắt lớp / Ẩn mái xem nội thất bên trong -->
+                        <button onclick="toggleCutaway3D()" id="btn-cutaway" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-500 transition-all shadow-sm">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                            <span id="label-cutaway">Cắt lớp Mái & Tường (Xem Tầng 5)</span>
+                        </button>
+
+                        <!-- Nút chuyển chế độ Ngày / Đêm (LED hắt) -->
+                        <button onclick="toggleDayNight3D()" id="btn-day-night" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 transition-all shadow-sm">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                            <span id="label-day-night">Ban Đêm (Bật LED)</span>
+                        </button>
+
+                        <!-- Nút góc nhìn nhanh -->
+                        <button onclick="setCameraPreset('corner')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-700 text-slate-200 hover:bg-slate-600">Góc 2 Mặt Tiền</button>
+                        <button onclick="setCameraPreset('front')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-700 text-slate-200 hover:bg-slate-600">Mặt Chính 7,8m</button>
+                        <button onclick="setCameraPreset('side')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-700 text-slate-200 hover:bg-slate-600">Mặt Phụ 17,4m</button>
+                        <button onclick="setCameraPreset('top')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-700 text-slate-200 hover:bg-slate-600">Chim bay (Solar & Rãnh 1m)</button>
+                    </div>
+                </div>
+
+                <!-- Khung Canvas Three.js -->
+                <div class="relative w-full h-[640px] sm:h-[700px]" id="threejs-wrapper">
+                    <canvas id="three-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+
+                    <!-- Thẻ chú thích nổi trên góc 3D -->
+                    <div class="absolute bottom-4 left-4 right-4 sm:right-auto sm:max-w-md bg-slate-900/88 backdrop-blur-md border border-slate-700/80 rounded-xl p-4 text-xs text-slate-200 shadow-lg pointer-events-none">
+                        <div class="font-bold text-white text-sm mb-1.5 flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse"></span>
+                            Tổng Thể Kiến Trúc 5 Tầng (Thửa 253)
+                        </div>
+                        <ul class="space-y-1 text-slate-300 leading-relaxed">
+                            <li>• <strong>Tầng 1 (6,5m × 16,0m):</strong> Lùi 1,4m mặt đường & 1,3m mặt sân vườn, tạo hành lang hiên che mưa nắng.</li>
+                            <li>• <strong>Tầng 2–4 (7,8m × 17,4m):</strong> Đua 1,4m mặt chính & 1,3m mặt phụ; 2 trụ <strong>lam nhôm đứng</strong> che kín cụm WC (T2–T3) và khu Spa (T4).</li>
+                            <li>• <strong>Tầng 5 & Mái:</strong> Phòng Thờ phía trước, Phòng Kỹ thuật ở giữa, Sân phơi/BBQ phía sau giáp rãnh 1m; mái lợp giàn <strong>Pin Năng Lượng Mặt Trời</strong>.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 3: MẶT ĐỨNG KIẾN TRÚC & CHI TIẾT KỸ THUẬT                         -->
+        <!-- ===================================================================== -->
+        <section id="tab-tech" class="tab-content hidden space-y-6">
+            
+            <!-- Phần 1: Bản vẽ 2 Mặt đứng 5 Tầng (Mặt chính 7.8m & Mặt phụ 17.4m) -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <span class="text-[11px] font-mono-tech uppercase tracking-wider text-sky-600 font-bold">BẢN VẼ TRIỂN KHAI KIẾN TRÚC 5 TẦNG</span>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900">Mặt Đứng Chính (7,80m) & Mặt Đứng Phụ (17,40m)</h2>
+                    </div>
+                    <span class="text-xs font-mono-tech bg-slate-200/70 text-slate-700 px-2.5 py-1 rounded-md">Cốt cao độ đỉnh mái: +19,20m</span>
+                </div>
+
+                <div class="p-4 sm:p-6 architectural-grid overflow-x-auto">
+                    <svg viewBox="0 0 1160 560" class="w-full min-w-[920px] h-auto select-none">
+                        <defs>
+                            <pattern id="louver-vertical" width="6" height="10" patternUnits="userSpaceOnUse">
+                                <rect x="0" y="0" width="3.5" height="10" fill="#92400e"/>
+                                <rect x="3.5" y="0" width="2.5" height="10" fill="#fef3c7" fill-opacity="0.4"/>
+                            </pattern>
+                            <linearGradient id="glass-elev" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.85"/>
+                                <stop offset="50%" stop-color="#e0f2fe" stop-opacity="0.65"/>
+                                <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0.85"/>
+                            </linearGradient>
+                        </defs>
+
+                        <!-- ==================== MẶT ĐỨNG CHÍNH (RỘNG 7.8m) ==================== -->
+                        <g transform="translate(80, 30)">
+                            <text x="145" y="15" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">MẶT ĐỨNG CHÍNH (CẠNH 3–4: 7,80m)</text>
+                            <text x="145" y="31" text-anchor="middle" font-size="10" fill="#64748b">Đua 1,30m sang mặt phụ từ Tầng 2–5</text>
+
+                            <line x1="-20" y1="460" x2="310" y2="460" stroke="#0f172a" stroke-width="2.5"/>
+
+                            <!-- Tầng 1 (6.5m = 215px, cao 3.9m = 78px) -->
+                            <rect x="20" y="382" width="215" height="78" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>
+                            <rect x="35" y="392" width="140" height="68" fill="url(#glass-elev)" stroke="#0284c7" stroke-width="1.2"/>
+                            <line x1="82" y1="392" x2="82" y2="460" stroke="#0284c7"/>
+                            <line x1="128" y1="392" x2="128" y2="460" stroke="#0284c7"/>
+                            <rect x="185" y="382" width="50" height="78" fill="#64748b" stroke="#334155"/>
+                            <text x="105" y="430" text-anchor="middle" font-size="9" font-weight="700" fill="#0f172a">PHÒNG KHÁCH T1 (6,5m)</text>
+
+                            <!-- Khối bao tổng Tầng 2-5 (7.8m = 258px) -->
+                            <rect x="20" y="110" width="258" height="272" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>
+
+                            <!-- Tầng 2: P.Ngủ Master + WC Master -->
+                            <rect x="28" y="320" width="185" height="44" fill="url(#glass-elev)" stroke="#0284c7"/>
+                            <rect x="24" y="364" width="192" height="18" fill="#bae6fd" fill-opacity="0.5" stroke="#0284c7"/>
+                            <ellipse cx="50" cy="364" rx="14" ry="6" fill="#16a34a"/><ellipse cx="90" cy="364" rx="16" ry="7" fill="#15803d"/>
+                            <rect x="220" y="314" width="54" height="68" fill="url(#louver-vertical)" stroke="#78350f"/>
+
+                            <!-- Tầng 3: P.Ngủ 3 + WC 3 -->
+                            <rect x="28" y="252" width="185" height="44" fill="url(#glass-elev)" stroke="#0284c7"/>
+                            <rect x="24" y="296" width="192" height="18" fill="#bae6fd" fill-opacity="0.5" stroke="#0284c7"/>
+                            <ellipse cx="155" cy="296" rx="15" ry="6" fill="#16a34a"/><ellipse cx="190" cy="296" rx="14" ry="6" fill="#15803d"/>
+                            <rect x="220" y="246" width="54" height="68" fill="url(#louver-vertical)" stroke="#78350f"/>
+
+                            <!-- Tầng 4: Phòng Sinh hoạt chung & Karaoke/Xem phim -->
+                            <rect x="28" y="184" width="242" height="44" fill="url(#glass-elev)" stroke="#0284c7"/>
+                            <rect x="24" y="228" width="250" height="18" fill="#bae6fd" fill-opacity="0.5" stroke="#0284c7"/>
+                            <text x="148" y="210" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0369a1">P. SINH HOẠT CHUNG & GIẢI TRÍ T4</text>
+
+                            <!-- Tầng 5: Phòng Thờ & Sân đệm -->
+                            <rect x="45" y="116" width="160" height="44" fill="#fef3c7" stroke="#b45309"/>
+                            <rect x="24" y="160" width="250" height="18" fill="#bae6fd" fill-opacity="0.5" stroke="#0284c7"/>
+                            <text x="125" y="142" text-anchor="middle" font-size="8.5" font-weight="700" fill="#92400e">PHÒNG THỜ T5</text>
+
+                            <!-- Khung viền trắng kem & Mái lợp Pin Solar -->
+                            <path d="M 278 110 L 20 110 L 20 382 L 278 382" fill="none" stroke="#1e293b" stroke-width="3.5"/>
+                            <rect x="16" y="96" width="266" height="14" fill="#334155"/>
+                            <!-- Tấm pin mặt trời nghiêng trên mái -->
+                            <polygon points="35,96 245,96 235,84 45,84" fill="#1d4ed8" stroke="#93c5fd"/>
+
+                            <!-- Thước đo -->
+                            <line x1="20" y1="485" x2="235" y2="485" stroke="#475569" stroke-width="1" marker-start="url(#dim-arrow)" marker-end="url(#dim-arrow)"/>
+                            <text x="127" y="499" text-anchor="middle" font-size="9.5" font-family="JetBrains Mono" font-weight="600" fill="#334155">6,50m (Đất)</text>
+                            <line x1="235" y1="485" x2="278" y2="485" stroke="#e11d48" stroke-width="1.2"/>
+                            <text x="256" y="499" text-anchor="middle" font-size="9" font-family="JetBrains Mono" font-weight="700" fill="#e11d48">+1,3m</text>
+                            <line x1="235" y1="110" x2="235" y2="480" stroke="#e11d48" stroke-width="1" stroke-dasharray="4 3"/>
+
+                            <!-- Cao độ -->
+                            <g font-family="JetBrains Mono" font-size="8.5" fill="#475569" text-anchor="end">
+                                <text x="12" y="463">±0.00</text>
+                                <text x="12" y="385">+3.90</text>
+                                <text x="12" y="317">+7.30</text>
+                                <text x="12" y="249">+10.70</text>
+                                <text x="12" y="181">+14.10</text>
+                                <text x="12" y="113">+17.50</text>
+                                <text x="12" y="99" font-weight="700" fill="#0f172a">+19.20</text>
+                            </g>
+                        </g>
+
+                        <!-- ==================== MẶT ĐỨNG PHỤ (DÀI 17.40m) ==================== -->
+                        <g transform="translate(460, 30)">
+                            <text x="310" y="15" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">MẶT ĐỨNG PHỤ (CẠNH 4–1: 17,40m) — GIÁP SÂN VƯỜN THỬA 254</text>
+                            <text x="310" y="31" text-anchor="middle" font-size="10" fill="#64748b">Đua 1,40m ra mặt chính (trái) từ T2–T5 | Cạnh hậu (phải) giáp rãnh thoát nước 1,0m</text>
+
+                            <line x1="-10" y1="460" x2="640" y2="460" stroke="#0f172a" stroke-width="2.5"/>
+
+                            <!-- Tầng 1 (16.0m = 525px: x=66..591) -->
+                            <rect x="66" y="382" width="525" height="78" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>
+                            <rect x="95" y="395" width="110" height="65" fill="url(#glass-elev)" stroke="#0284c7"/>
+                            <rect x="260" y="395" width="120" height="65" fill="url(#glass-elev)" stroke="#0284c7"/>
+                            <rect x="440" y="395" width="110" height="65" fill="url(#glass-elev)" stroke="#0284c7"/>
+                            <text x="328" y="432" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">KHỐI ĐẾ TẦNG 1 (16,00m — LÙI 1,40m DƯỚI BỤNG SÀN ĐUA MẶT CHÍNH)</text>
+
+                            <!-- Khối Tầng 2–5 (17.4m = 571px: x=20..591) -->
+                            <rect x="20" y="110" width="571" height="272" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>
+
+                            <!-- NHỊP 1 (Tầng 2-3): Trụ lam nhôm che WC Master T2 & T3 -->
+                            <rect x="20" y="246" width="115" height="136" fill="url(#louver-vertical)" stroke="#78350f" stroke-width="1.5"/>
+                            <rect x="30" y="300" width="95" height="28" rx="4" fill="#0f172a" fill-opacity="0.82"/>
+                            <text x="77.5" y="313" text-anchor="middle" font-size="8" font-weight="700" fill="#fef3c7">LAM CHE WC T2–T3</text>
+                            <text x="77.5" y="323" text-anchor="middle" font-size="7" fill="#fde68a">(Thông gió 24/7)</text>
+
+                            <!-- Phần trên Nhịp 1 (Tầng 4-5): Phòng Giải trí T4 & Phòng Thờ T5 -->
+                            <rect x="28" y="184" width="102" height="44" fill="url(#glass-elev)" stroke="#0284c7"/>
+                            <rect x="20" y="228" width="115" height="18" fill="#bae6fd" fill-opacity="0.6" stroke="#0284c7"/>
+                            <rect x="28" y="116" width="102" height="44" fill="#fef3c7" stroke="#b45309"/>
+                            <rect x="20" y="160" width="115" height="18" fill="#bae6fd" fill-opacity="0.6" stroke="#0284c7"/>
+
+                            <!-- NHỊP 2 (Ở giữa): Vách kính thông tầng cầu thang & Giếng trời -->
+                            <rect x="245" y="110" width="120" height="272" fill="url(#glass-elev)" stroke="#0284c7" stroke-width="1.5"/>
+                            <line x1="285" y1="110" x2="285" y2="382" stroke="#0369a1" stroke-width="1"/>
+                            <line x1="325" y1="110" x2="325" y2="382" stroke="#0369a1" stroke-width="1"/>
+                            <rect x="255" y="232" width="100" height="28" rx="4" fill="#ffffff" fill-opacity="0.92" stroke="#0284c7"/>
+                            <text x="305" y="245" text-anchor="middle" font-size="8" font-weight="700" fill="#0369a1">VÁCH KÍNH THANG</text>
+                            <text x="305" y="255" text-anchor="middle" font-size="7" fill="#0284c7">Lấy sáng giếng trời</text>
+
+                            <!-- Khoảng mở giữa Nhịp 1-2 & Nhịp 2-3 -->
+                            <g stroke="#0284c7">
+                                <rect x="142" y="320" width="96" height="44" fill="url(#glass-elev)"/><rect x="135" y="364" width="110" height="18" fill="#bae6fd" fill-opacity="0.6"/>
+                                <rect x="142" y="252" width="96" height="44" fill="url(#glass-elev)"/><rect x="135" y="296" width="110" height="18" fill="#bae6fd" fill-opacity="0.6"/>
+                                <rect x="142" y="184" width="96" height="44" fill="url(#glass-elev)"/><rect x="135" y="228" width="110" height="18" fill="#bae6fd" fill-opacity="0.6"/>
+                                <rect x="372" y="320" width="106" height="44" fill="url(#glass-elev)"/><rect x="365" y="364" width="120" height="18" fill="#bae6fd" fill-opacity="0.6"/>
+                                <rect x="372" y="252" width="106" height="44" fill="url(#glass-elev)"/><rect x="365" y="296" width="120" height="18" fill="#bae6fd" fill-opacity="0.6"/>
+                                <rect x="372" y="184" width="106" height="44" fill="url(#glass-elev)"/><rect x="365" y="228" width="120" height="18" fill="#bae6fd" fill-opacity="0.6"/>
+                            </g>
+
+                            <!-- Sân phơi & Sân chơi ngoài trời Tầng 5 (x=365..591, y=110..178) -->
+                            <rect x="365" y="110" width="226" height="68" fill="#dcfce7" fill-opacity="0.45" stroke="#16a34a" stroke-dasharray="4 2"/>
+                            <text x="478" y="148" text-anchor="middle" font-size="9" font-weight="700" fill="#15803d">SÂN PHƠI MÁI KÍNH & SÂN CHƠI T5</text>
+
+                            <!-- NHỊP 3 (Tầng 2-4): Trụ lam nhôm che WC 2 (T2-T3) & Phòng Spa Xông hơi (T4) -->
+                            <rect x="485" y="178" width="106" height="204" fill="url(#louver-vertical)" stroke="#78350f" stroke-width="1.5"/>
+                            <rect x="492" y="268" width="92" height="32" rx="4" fill="#0f172a" fill-opacity="0.82"/>
+                            <text x="538" y="282" text-anchor="middle" font-size="8" font-weight="700" fill="#fef3c7">LAM CHE WC & SPA</text>
+                            <text x="538" y="293" text-anchor="middle" font-size="7" fill="#fde68a">(Tầng 2 – Tầng 4)</text>
+
+                            <!-- Mái đua & Giàn Pin Năng Lượng Mặt Trời -->
+                            <rect x="15" y="96" width="581" height="14" fill="#334155"/>
+                            <polygon points="80,96 520,96 505,82 95,82" fill="#1d4ed8" stroke="#93c5fd"/>
+                            <text x="300" y="92" text-anchor="middle" font-size="7.5" font-weight="700" fill="#ffffff">GIÀN PIN NĂNG LƯỢNG MẶT TRỜI ÁP MÁI</text>
+
+                            <!-- Rãnh thoát nước 1,0m phía hậu bên phải -->
+                            <rect x="591" y="445" width="33" height="15" fill="#bae6fd" stroke="#0284c7"/>
+                            <text x="607" y="438" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0369a1">Rãnh 1m</text>
+
+                            <!-- Thước đo -->
+                            <line x1="20" y1="485" x2="66" y2="485" stroke="#e11d48" stroke-width="1.2"/>
+                            <text x="43" y="499" text-anchor="middle" font-size="9" font-family="JetBrains Mono" font-weight="700" fill="#e11d48">+1,4m</text>
+                            <line x1="66" y1="110" x2="66" y2="480" stroke="#e11d48" stroke-width="1" stroke-dasharray="4 3"/>
+
+                            <line x1="66" y1="485" x2="591" y2="485" stroke="#475569" stroke-width="1" marker-start="url(#dim-arrow)" marker-end="url(#dim-arrow)"/>
+                            <text x="328" y="499" text-anchor="middle" font-size="9.5" font-family="JetBrains Mono" font-weight="600" fill="#334155">16,00m (Đất) → Tổng Mặt Đứng Phụ: 17,40m</text>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+
+            </section>
+
+    </main>
+
+    <script>
+
+        // =========================================================================
+        // 1. DỮ LIỆU MẶT BẰNG & THÔNG SỐ CHI TIẾT CHO CẢ 5 TẦNG (TAB 1)
+        // =========================================================================
+        let activeFloor = 2;
+
+        const floorsDatabase = {
+            1: {
+                badge: 'SÀN TẦNG 1: 6,5m × 16,0m (104,00m²)',
+                totalLabel: 'TỔNG DIỆN TÍCH SÀN TẦNG 1',
+                totalArea: '104,00 m²',
+                defaultRoom: 't1-living',
+                techNote: `
+                    <div class="font-bold flex items-center gap-1.5 text-amber-900">
+                        <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Điểm nhấn kiến trúc Tầng 1 (6,5m × 16,0m):
+                    </div>
+                    <p>• <strong>Cửa ra vào rõ ràng mọi khu vực:</strong> Cửa chính mặt tiền (cạnh 3–4), cửa phụ ra sân vườn (cạnh 4–1), cửa thông từ sảnh vào Phòng Khách & Bếp, cửa sổ hậu (không còn cửa đi mở ra rãnh) và WC khách đặt ngoài nhà. Chỗ đỗ xe nằm trên thửa 254, một phần có mái che bởi sàn đua 1,3m.</p>
+                    <p>• <strong>Thang máy  lọt lòng + Thang bộ chữ U (2 vế ngược chiều) + Sảnh chung ≥ 1,2m:</strong> Không chắn lối đi hay nuốt cửa phòng.</p>
+                `,
+                tableRows: [
+                    { id: 't1-living', name: 'Sảnh đệm & Phòng khách lớn', dims: '6,5m × 5,9m', area: '38,35 m²', color: 'text-amber-700' },
+                    { id: 'core-elevator', name: 'Thang máy, Thang bộ 2 vế & Sảnh', dims: '4,9m × 4,3m', area: '21,07 m²', color: 'text-slate-700' },
+                    { id: 't1-kitchen', name: 'Phòng bếp & Bàn ăn 8–10 ghế', dims: '6,5m × 5,8m', area: '37,70 m²', color: 'text-emerald-700' },
+                    { id: 't1-wc', name: 'WC khách', dims: '1,6m × 2,0m', area: '3,20 m²', color: 'text-sky-700' }
+                ],
+                rooms: {
+                    't1-living': {
+                        title: 'Phòng Khách & Sảnh Đệm Tầng 1',
+                        area: '38,35 m²',
+                        dims: '6,5m × 5,9m',
+                        desc: 'Có cửa chính mở 90° từ mặt tiền đường (cạnh 3–4), cửa mở vào từ sảnh chung và cửa phụ mở ra sân vườn bên cạnh (cạnh 4–1).',
+                        features: [
+                            '<strong>Cửa chính mặt tiền & cửa phụ sân vườn:</strong> Cánh mở 90° có cung quét rõ ràng, kết nối linh hoạt trong – ngoài.',
+                            '<strong>Khu vực Sofa chữ U/L lớn & Kệ Tivi 75":</strong> Bố trí rộng rãi, thoáng tầm nhìn.'
+                        ]
+                    },
+                    't1-kitchen': {
+                        title: 'Phòng Bếp & Phòng Ăn Lớn',
+                        area: '37,70 m²',
+                        dims: '6,5m × 5,8m',
+                        desc: 'Có cửa ra vào từ sảnh chung, cửa phụ mở ra khu đất sân vườn thửa 254 và cửa sổ hậu nhìn ra rãnh 1,0m.',
+                        features: [
+                            '<strong>Tủ bếp chữ I dọc cạnh 1–2, bỏ bàn đảo:</strong> lối làm việc 1,2m, bàn ăn 10 ghế tách riêng.',
+                            '<strong>Cửa sổ hậu thay cửa đi & cửa ra sân vườn:</strong> thông gió, thoát mùi.'
+                        ]
+                    },
+                    't1-wc': {
+                        title: 'WC Khách Tầng 1',
+                        area: '3,20 m²',
+                        dims: '1,6m × 2,0m',
+                        desc: 'Đặt ngoài nhà trên thửa 254 (góc cạnh 4–1 giáp cạnh 1–2), dưới phần đua 1,3m, cửa mở ra sân, có lavabo, bồn cầu và quạt thông gió độc lập.',
+                        features: [
+                            '<strong>Thiết bị đầy đủ:</strong> Lavabo góc + Bồn cầu két âm/treo tường, cánh cửa mở không vướng lối thang.'
+                        ]
+                    },
+                    'core-elevator': {
+                        title: 'Lõi Thang Máy, Thang Bộ 2 Vế & Sảnh Chung',
+                        area: '21,07 m²',
+                        dims: '4,9m × 4,3m',
+                        desc: 'Thang máy lọt lòng mở cửa ra sảnh chung ≥ 1,2m, kết hợp thang bộ chữ U (2 vế ngược chiều) có chiếu nghỉ và giếng trời.',
+                        features: [
+                            '<strong>Sảnh chung rộng ≥ 1,2m:</strong> Đảm bảo vùng đệm an toàn khi mở cửa thang máy và cửa các phòng.'
+                        ]
+                    }
+                },
+                renderSVG: () => `
+                    <rect x="140" y="175" width="325" height="800" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>
+                    <rect id="zone-t1-living" class="room-zone active" onclick="selectRoom('t1-living')" x="144" y="179" width="317" height="291" fill="#fef3c7" fill-opacity="0.35" stroke="#d97706"/>
+                    <rect id="zone-t1-kitchen" class="room-zone" onclick="selectRoom('t1-kitchen')" x="144" y="685" width="317" height="286" fill="#dcfce7" fill-opacity="0.35" stroke="#16a34a"/>
+
+                    
+                    </g>
+
+                    <!-- V4: WC KHÁCH ngoài nhà, trên thửa 254, góc cạnh 4–1 giáp cạnh 1–2, dưới phần đua 1,3m; cạnh hầm tự hoại -->
+                    <rect id="zone-t1-wc" class="room-zone" onclick="selectRoom('t1-wc')" x="469" y="871" width="80" height="100" fill="#e0f2fe" fill-opacity="0.65" stroke="#0284c7" stroke-width="2.5"/>
+                    <g pointer-events="none">
+                        <text x="510" y="915" text-anchor="middle" font-size="7" font-weight="700" fill="#0369a1">WC KHÁCH</text>
+                    </g>
+                    <!-- Tường bao Tầng 1 -->
+                    <rect x="136" y="175" width="8" height="800" fill="url(#wall-hatch)" stroke="#0f172a" stroke-width="1.5"/>
+                    <rect x="136" y="971" width="333" height="8" fill="url(#wall-hatch)" stroke="#0f172a" stroke-width="1.5"/>
+                    <rect x="461" y="175" width="8" height="800" fill="#334155"/>
+                    <rect x="140" y="171" width="329" height="8" fill="#334155"/>
+                    <!-- Vách ngăn sảnh với Phòng khách & Bếp -->
+                    <rect x="144" y="468" width="320" height="5" fill="#334155"/>
+                    <rect x="144" y="682" width="320" height="5" fill="#334155"/>
+
+                    <!-- LỚP CỬA RA VÀO TẦNG 1 (CÁNH MỞ 90° + CUNG QUÉT NÉT ĐỨT) -->
+                    
+
+                    <!-- Nhãn phòng -->
+                    <g pointer-events="none">
+                        <g transform="translate(275, 415)">
+                            <rect x="-85" y="-20" width="170" height="38" rx="6" fill="#ffffff" fill-opacity="0.92" stroke="#d97706"/>
+                            <text x="0" y="-4" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">PHÒNG KHÁCH TẦNG 1</text>
+                            <text x="0" y="11" text-anchor="middle" font-size="9.5" font-weight="600" fill="#b45309">6,5m × 5,9m (38,35 m²)</text>
+                        </g>
+                        <g transform="translate(275, 815)">
+                            <rect x="-85" y="-20" width="170" height="38" rx="6" fill="#ffffff" fill-opacity="0.92" stroke="#16a34a"/>
+                            <text x="0" y="-4" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">PHÒNG BẾP & BÀN ĂN</text>
+                            <text x="0" y="11" text-anchor="middle" font-size="9.5" font-weight="600" fill="#15803d">6,5m × 5,8m (37,70 m²)</text>
+                        </g>
+                    </g>
+                `
+            },
+
+            2: {
+                badge: 'SÀN TẦNG 2: 7,8m × 17,4m (135,72m²)',
+                totalLabel: 'TỔNG DIỆN TÍCH SÀN TẦNG 2',
+                totalArea: '135,72 m²',
+                defaultRoom: 't2-master',
+                techNote: `
+                    <div class="font-bold flex items-center gap-1.5 text-amber-900">
+                        <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Bố trí chuẩn yêu cầu Tầng 2 (7,8m × 17,4m):
+                    </div>
+                    <p>• <strong>Cửa ra vào & cửa WC khép kín rõ ràng:</strong> Mỗi phòng ngủ có cửa mở 90° từ sảnh chung, cửa kính lùa ra ban công, và cửa mở 90° vào WC khép kín bên trong phòng.</p>
+                    <p>• <strong>Thiết bị bên trong mỗi WC:</strong> Lavabo đôi/rộng, bồn cầu treo tường (đặt ở sàn trong sát Hộp Gen) và cabin tắm đứng vách kính (không bồn tắm).</p>
+                `,
+                tableRows: [
+                    { id: 't2-master', name: 'Phòng ngủ Master (Mặt chính)', dims: '5,6m × 5,9m', area: '33,04 m²', color: 'text-amber-700' },
+                    { id: 't2-wc1', name: 'WC Master khép kín (Tắm đứng)', dims: '2,2m × 3,5m', area: '7,70 m²', color: 'text-sky-700' },
+                    { id: 't2-bed2', name: 'Phòng ngủ 2 (Phía hậu)', dims: '5,7m × 5,8m', area: '33,06 m²', color: 'text-purple-700' },
+                    { id: 't2-wc2', name: 'WC Phòng 2 khép kín (Tắm đứng)', dims: '2,1m × 3,2m', area: '6,72 m²', color: 'text-sky-700' },
+                    { id: 'core-elevator', name: 'Thang máy, Thang bộ 2 vế & Sảnh', dims: '6,5m × 4,3m', area: '27,95 m²', color: 'text-slate-700' },
+                    { id: 't2-balcony', name: 'Ban công đua 1,4m & 1,3m', dims: '2 mặt tiền', area: '16,51 m²', color: 'text-emerald-700' }
+                ],
+                rooms: {
+                    't2-master': {
+                        title: 'Phòng Ngủ Master (Tầng 2)',
+                        area: '33,04 m²',
+                        dims: '5,6m × 5,9m',
+                        desc: 'Mở cửa 90° từ sảnh chung rộng ≥ 1,2m, có cửa kính lùa ra ban công đua 1,4m và cửa riêng mở vào WC Master khép kín.',
+                        features: [
+                            '<strong>Giường King Size 2,0m × 2,2m:</strong> Kê tựa mảng tường đặc cạnh 2–3 yên tĩnh.',
+                            '<strong>Kệ Tivi treo tường & Bàn làm việc:</strong> Tivi đối diện giường, bàn làm việc cạnh cửa sáng ban công.',
+                            '<strong>Cửa vào WC Master khép kín:</strong> Cánh mở 90° có cung quét rõ ràng, không va chạm nội thất.'
+                        ]
+                    },
+                    't2-wc1': {
+                        title: 'WC Master Khép Kín (Không Bồn Tắm)',
+                        area: '7,70 m²',
+                        dims: '2,2m × 3,5m',
+                        desc: 'Mở cửa trực tiếp từ Phòng ngủ Master, phân khu rõ Lavabo đôi, Bồn cầu treo tường (sát Gen 1) và Cabin tắm đứng vách kính.',
+                        features: [
+                            '<strong>Lavabo đôi & Gương lớn:</strong> Đặt dọc mảng tường khô tiện sử dụng.',
+                            '<strong>Cabin tắm đứng vách kính:</strong> Tách biệt khu ướt, không có bồn tắm.'
+                        ]
+                    },
+                    't2-bed2': {
+                        title: 'Phòng Ngủ 2 (Tầng 2 — Phía Hậu)',
+                        area: '33,06 m²',
+                        dims: '5,7m × 5,8m',
+                        desc: 'Mở cửa 90° từ sảnh chung, có cửa mở vào WC Phòng 2 khép kín, cửa sổ nhỏ phía hậu.',
+                        features: [
+                            '<strong>Giường King Size 2,0m × 2,2m:</strong> Đầy đủ bàn làm việc, kệ Tivi và tủ quần áo kịch trần.',
+                            '<strong>Cửa vào WC 2 khép kín:</strong> Cánh mở 90° rõ ràng ngay góc phòng.'
+                        ]
+                    },
+                    't2-wc2': {
+                        title: 'WC Phòng Ngủ 2 Khép Kín',
+                        area: '6,72 m²',
+                        dims: '2,1m × 3,2m',
+                        desc: 'Trang bị đầy đủ Lavabo, Bồn cầu treo tường (sát Gen 2) và Cabin tắm đứng vách kính, thông gió qua lớp lam nhôm.',
+                        features: [
+                            '<strong>Phân khu gọn gàng:</strong> Tắm đứng vách kính, lavabo và bồn cầu tách bạch.'
+                        ]
+                    },
+                    't2-balcony': {
+                        title: 'Hệ Ban Công Đua 1,4m (Chính) & 1,3m (Phụ)',
+                        area: '16,51 m²',
+                        dims: 'Đua 2 mặt',
+                        desc: 'Ban công đua 1,4m mặt chính và 1,3m mặt sân vườn, có cửa mở ra khu ban công cây xanh.',
+                        features: [
+                            '<strong>Ban công rộng thoáng:</strong> Đón nắng gió tự nhiên và che nắng cho tầng 1.'
+                        ]
+                    },
+                    'core-elevator': {
+                        title: 'Thang Máy, Thang Bộ 2 Vế & Sảnh Chung Tầng 2',
+                        area: '27,95 m²',
+                        dims: '6,5m × 4,3m',
+                        desc: 'Thang máy lọt lòng mở cửa ra sảnh chung ≥ 1,2m, cạnh thang bộ chữ U (2 vế ngược chiều) có chiếu nghỉ và giếng trời.',
+                        features: [
+                            '<strong>Không xung đột cửa:</strong> Sảnh chung rộng rãi giúp mở cửa 2 phòng ngủ và thang máy thoải mái.'
+                        ]
+                    }
+                },
+                renderSVG: () => renderBedroomFloorSVG(2)
+            },
+
+            3: {
+                badge: 'SÀN TẦNG 3: 7,8m × 17,4m (135,72m²)',
+                totalLabel: 'TỔNG DIỆN TÍCH SÀN TẦNG 3',
+                totalArea: '135,72 m²',
+                defaultRoom: 't3-bed1',
+                techNote: `
+                    <div class="font-bold flex items-center gap-1.5 text-amber-900">
+                        <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Tối ưu kết cấu & kỹ thuật Tầng 3 (Đồng bộ Tầng 2):
+                    </div>
+                    <p>• <strong>Cửa ra vào & cửa WC khép kín rõ ràng:</strong> Tương tự Tầng 2, cả 2 phòng ngủ đều có cửa mở 90° từ sảnh chung và cửa mở 90° vào WC tắm đứng khép kín.</p>
+                    <p>• <strong>Trùng trục lõi thang & hộp gen:</strong> Đảm bảo đồng bộ kỹ thuật và thẩm mỹ mặt đứng.</p>
+                `,
+                tableRows: [
+                    { id: 't3-bed1', name: 'Phòng ngủ 3 (Mặt chính)', dims: '5,6m × 5,9m', area: '33,04 m²', color: 'text-amber-700' },
+                    { id: 't3-wc1', name: 'WC Phòng ngủ 3 khép kín', dims: '2,2m × 3,5m', area: '7,70 m²', color: 'text-sky-700' },
+                    { id: 't3-bed2', name: 'Phòng ngủ 4 (Phía hậu)', dims: '5,7m × 5,8m', area: '33,06 m²', color: 'text-purple-700' },
+                    { id: 't3-wc2', name: 'WC Phòng ngủ 4 khép kín', dims: '2,1m × 3,2m', area: '6,72 m²', color: 'text-sky-700' },
+                    { id: 'core-elevator', name: 'Thang máy, Thang bộ 2 vế & Sảnh', dims: '6,5m × 4,3m', area: '27,95 m²', color: 'text-slate-700' },
+                    { id: 't3-balcony', name: 'Ban công đua 1,4m & 1,3m', dims: '2 mặt tiền', area: '16,51 m²', color: 'text-emerald-700' }
+                ],
+                rooms: {
+                    't3-bed1': {
+                        title: 'Phòng Ngủ 3 (Tầng 3 — Mặt Chính)',
+                        area: '33,04 m²',
+                        dims: '5,6m × 5,9m',
+                        desc: 'Mở cửa 90° từ sảnh chung, có cửa ra ban công mặt chính đua 1,4m và cửa mở 90° vào WC Phòng 3 khép kín.',
+                        features: [
+                            '<strong>Giường King Size 2,0m × 2,2m:</strong> Kê tựa tường đặc cạnh 2–3.',
+                            '<strong>Bàn làm việc, Kệ Tivi & Tủ quần áo:</strong> Bố trí đầy đủ, tiện nghi.'
+                        ]
+                    },
+                    't3-wc1': {
+                        title: 'WC Phòng Ngủ 3 Khép Kín',
+                        area: '7,70 m²',
+                        dims: '2,2m × 3,5m',
+                        desc: 'Mở cửa từ Phòng ngủ 3, gồm Lavabo đôi, Bồn cầu treo tường và Cabin tắm đứng vách kính (không bồn tắm).',
+                        features: [
+                            '<strong>Tắm đứng vách kính + Lavabo + Bồn cầu:</strong> Đầy đủ công năng, thông gió tốt.'
+                        ]
+                    },
+                    't3-bed2': {
+                        title: 'Phòng Ngủ 4 (Tầng 3 — Phía Hậu)',
+                        area: '33,06 m²',
+                        dims: '5,7m × 5,8m',
+                        desc: 'Mở cửa 90° từ sảnh chung, có cửa mở 90° vào WC Phòng 4 khép kín và cửa sổ thoáng ra sân vườn / rãnh 1,0m.',
+                        features: [
+                            '<strong>Giường King Size 2,0m × 2,2m:</strong> Kê vuông vức, có bàn làm việc và kệ Tivi.'
+                        ]
+                    },
+                    't3-wc2': {
+                        title: 'WC Phòng Ngủ 4 Khép Kín',
+                        area: '6,72 m²',
+                        dims: '2,1m × 3,2m',
+                        desc: 'Mở cửa từ Phòng ngủ 4, bố trí Lavabo, Bồn cầu và Cabin tắm đứng vách kính.',
+                        features: [
+                            '<strong>Đồng trục Hộp Gen 2:</strong> Thoát nước thẳng đứng an toàn.'
+                        ]
+                    },
+                    't3-balcony': {
+                        title: 'Ban Công Tầng 3 (Đua 1,4m & 1,3m)',
+                        area: '16,51 m²',
+                        dims: 'Đua 2 mặt',
+                        desc: 'Ban công cây xanh 2 mặt tiền đua 1,4m và 1,3m.',
+                        features: [
+                            '<strong>Lan can kính an toàn:</strong> Tạo tầm nhìn mở rộng.'
+                        ]
+                    },
+                    'core-elevator': {
+                        title: 'Thang Máy, Thang Bộ 2 Vế & Sảnh Chung Tầng 3',
+                        area: '27,95 m²',
+                        dims: '6,5m × 4,3m',
+                        desc: 'Lõi thang máy  lọt lòng, thang bộ chữ U (2 vế ngược chiều), giếng trời và sảnh chung ≥ 1,2m.',
+                        features: [
+                            '<strong>Di chuyển thuận tiện:</strong> Sảnh chung rộng rãi kết nối các phòng.'
+                        ]
+                    }
+                },
+                renderSVG: () => renderBedroomFloorSVG(3)
+            },
+
+            4: {
+                badge: 'SÀN TẦNG 4: 7,8m × 17,4m (135,72m²)',
+                totalLabel: 'TỔNG DIỆN TÍCH SÀN TẦNG 4',
+                totalArea: '135,72 m²',
+                defaultRoom: 't4-spa',
+                techNote: `
+                    <div class="font-bold flex items-center gap-1.5 text-purple-900">
+                        <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Quy tắc truy cập & kỹ thuật Tầng 4:
+                    </div>
+                    <p>• <strong>Phòng Spa dùng chung đi thẳng từ Sảnh chung:</strong> Cửa Phòng Spa mở trực tiếp từ sảnh/hành lang chung (cạnh thang), <strong>KHÔNG phải đi qua</strong> Phòng Sinh hoạt chung hay Phòng ngủ dự phòng.</p>
+                    <p>• <strong>Thiết bị Spa đầy đủ:</strong> Bồn tắm sục Jacuzzi, sen tắm massage, khu xông hơi Sauna/Steam và WC riêng; kết hợp cách âm sàn phòng giải trí.</p>
+                `,
+                tableRows: [
+                    { id: 't4-living', name: 'P. Sinh hoạt chung / Karaoke / Phim', dims: '7,8m × 7,4m', area: '52,50 m²', color: 'text-amber-700' },
+                    { id: 't4-spa', name: 'Phòng Spa dùng chung', dims: '2,8m × 5,8m', area: '16,24 m²', color: 'text-sky-700' },
+                    { id: 't4-guest', name: 'Phòng ngủ dự phòng độc lập', dims: '5,0m × 5,8m', area: '29,00 m²', color: 'text-purple-700' },
+                    { id: 'core-elevator', name: 'Thang máy, Thang bộ 2 vế & Sảnh', dims: '6,5m × 4,3m', area: '27,95 m²', color: 'text-slate-700' }
+                ],
+                rooms: {
+                    't4-spa': {
+                        title: 'Phòng Spa & Xông Hơi Dùng Chung (Tầng 4)',
+                        area: '16,24 m²',
+                        dims: '2,8m × 5,8m',
+                        desc: 'Là phòng sử dụng chung với cửa mở 90° trực tiếp từ hành lang/sảnh chung (không đi qua phòng giải trí hay phòng ngủ dự phòng). Đầy đủ Bồn tắm sục Jacuzzi, Sen tắm massage, Xông hơi và WC riêng.',
+                        features: [
+                            '<strong>Lối vào độc lập từ sảnh chung:</strong> Cánh cửa mở 90° có cung quét rõ ràng ngay từ sảnh giao thông chung.',
+                            '<strong>Bồn tắm sục Jacuzzi & Sen tắm massage:</strong> Bồn sục đặt trên phần sàn chính chịu lực, sen massage bên cạnh.',
+                            '<strong>Khu xông hơi khô/ướt (Sauna) & WC riêng:</strong> Phân khu rõ ràng, tiện nghi khép kín.'
+                        ]
+                    },
+                    't4-living': {
+                        title: 'Phòng Sinh Hoạt Chung Đa Năng (Tầng 4)',
+                        area: '52,50 m²',
+                        dims: '7,8m × 7,4m',
+                        desc: 'Mở cửa 90° từ sảnh chung, có cửa lùa ra ban công mặt chính đua 1,4m; linh hoạt chuyển đổi làm phòng xem phim, karaoke cách âm hoặc khu vui chơi trẻ nhỏ.',
+                        features: [
+                            '<strong>Cửa ra vào từ sảnh chung:</strong> Mở 90° rõ ràng, tách biệt hoàn toàn với lối vào Phòng Spa.',
+                            '<strong>Rạp phim / Karaoke / Vui chơi trẻ nhỏ:</strong> Trần tiêu âm, rèm cản sáng, sàn cao su non giảm chấn.'
+                        ]
+                    },
+                    't4-guest': {
+                        title: 'Phòng Ngủ Dự Phòng Độc Lập (Phía Hậu)',
+                        area: '29,00 m²',
+                        dims: '5,0m × 5,8m',
+                        desc: 'Mở cửa 90° từ sảnh chung (không đi qua Phòng Spa), có cửa sổ mở ra rãnh 1,0m phía hậu, rộng rãi cho khách hoặc người thân.',
+                        features: [
+                            '<strong>Lối vào riêng từ sảnh chung:</strong> Đảm bảo riêng tư tuyệt đối, không đi xuyên qua khu Spa.'
+                        ]
+                    },
+                    'core-elevator': {
+                        title: 'Thang Máy, Thang Bộ 2 Vế & Sảnh Chung Tầng 4',
+                        area: '27,95 m²',
+                        dims: '6,5m × 4,3m',
+                        desc: 'Sảnh chung rộng ≥ 1,2m kết nối trực tiếp cửa thang máy, cửa Phòng Sinh hoạt chung, cửa Phòng Spa dùng chung và cửa Phòng ngủ dự phòng.',
+                        features: [
+                            '<strong>Phân luồng giao thông mạch lạc:</strong> Mọi phòng đều tiếp cận trực tiếp từ sảnh/hành lang chung.'
+                        ]
+                    }
+                },
+                renderSVG: () => `
+                    <rect x="140" y="105" width="390" height="870" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+                    <rect x="140" y="105" width="390" height="70" fill="#dcfce7" fill-opacity="0.4" stroke="#16a34a"/>
+
+                    <!-- 1. Phòng Sinh hoạt chung & Giải trí đa năng (y=175..470) -->
+                    <rect id="zone-t4-living" class="room-zone" onclick="selectRoom('t4-living')" x="144" y="175" width="382" height="295" fill="#fef3c7" fill-opacity="0.35" stroke="#d97706"/>
+
+                    <!-- Hành lang chung nối sảnh thang (x=390..526, y=470..685) dẫn thẳng vào Phòng Spa dùng chung -->
+
+                    <!-- 2. Phòng ngủ dự phòng độc lập phía hậu bên trái (x=144..390, y=685..971) -->
+                    <rect id="zone-t4-guest" class="room-zone" onclick="selectRoom('t4-guest')" x="144" y="685" width="246" height="286" fill="#ede9fe" fill-opacity="0.35" stroke="#7c3aed"/>
+
+                    <!-- 3. Phòng Spa dùng chung phía hậu bên phải (x=390..526, y=685..971) -->
+                    <rect id="zone-t4-spa" class="room-zone active" onclick="selectRoom('t4-spa')" x="390" y="685" width="136" height="286" fill="url(#tile-grid)" stroke="#0284c7" stroke-width="1.6"/>
+                    <rect onclick="selectRoom('t4-spa')" class="room-zone" x="390" y="685" width="136" height="286" fill="#e0f2fe" fill-opacity="0.35"/>
+
+                    
+
+                    </g>
+
+                    <!-- Tường ngăn -->
+                    <rect x="136" y="175" width="8" height="804" fill="url(#wall-hatch)" stroke="#0f172a" stroke-width="1.5"/>
+                    <rect x="136" y="971" width="394" height="8" fill="url(#wall-hatch)" stroke="#0f172a" stroke-width="1.5"/>
+                    <rect x="144" y="468" width="385" height="5" fill="#334155"/>
+                    <rect x="144" y="682" width="385" height="6" fill="#334155"/>
+                    <rect x="387" y="685" width="6" height="286" fill="#334155"/>
+                    <rect x="526" y="685" width="7" height="286" fill="#92400e"/>
+                    <rect x="144" y="172" width="320" height="6" fill="#38bdf8"/>
+
+                    <!-- LỚP CỬA RA VÀO TẦNG 4 (SPA MỞ TRỰC TIẾP TỪ SẢNH/HÀNH LANG CHUNG) -->
+                    
+
+                    <!-- Nhãn phòng -->
+                    <g pointer-events="none">
+                        <g transform="translate(335, 425)">
+                            <rect x="-115" y="-19" width="230" height="36" rx="6" fill="#ffffff" fill-opacity="0.92" stroke="#d97706"/>
+                            <text x="0" y="-4" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">P. SINH HOẠT CHUNG / KARAOKE / PHIM</text>
+                            <text x="0" y="10" text-anchor="middle" font-size="8.8" font-weight="600" fill="#b45309">7,8m × 7,4m (52,50 m²)</text>
+                        </g>
+                        <g transform="translate(267, 920)">
+                            <rect x="-78" y="-17" width="156" height="32" rx="5" fill="#ffffff" fill-opacity="0.92" stroke="#7c3aed"/>
+                            <text x="0" y="-3" text-anchor="middle" font-size="9.2" font-weight="700" fill="#0f172a">P. NGỦ DỰ PHÒNG</text>
+                            <text x="0" y="9" text-anchor="middle" font-size="8.2" font-weight="600" fill="#6d28d9">5,0m × 5,8m (29,0 m²)</text>
+                        </g>
+                        <g transform="translate(458, 925)">
+                            <rect x="-62" y="-18" width="124" height="34" rx="5" fill="#0f172a" fill-opacity="0.88"/>
+                            <text x="0" y="-3" text-anchor="middle" font-size="8.5" font-weight="700" fill="#38bdf8">SPA DÙNG CHUNG</text>
+                            <text x="0" y="9" text-anchor="middle" font-size="7.5" fill="#ffffff">2,8m × 5,8m (16,24m²)</text>
+                        </g>
+                    </g>
+                `
+            },
+
+            5: {
+                badge: 'SÀN TẦNG 5: KHỐI XÂY 75m² + SÂN NGOÀI TRỜI 60,7m²',
+                totalLabel: 'TỔNG DIỆN TÍCH SÀN TẦNG 5',
+                totalArea: '135,72 m²',
+                defaultRoom: 't5-worship',
+                techNote: `
+                    <div class="font-bold flex items-center gap-1.5 text-emerald-900">
+                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Tổ chức không gian & lối mở Tầng 5:
+                    </div>
+                    <p>• <strong>Cửa ra vào rõ ràng:</strong> Cửa vào Phòng Thờ (có cửa lùa ra sân thượng trước), cửa vào Phòng Kỹ thuật Solar/Server, lối mở ra Sân phơi mái kính và Sân chơi BBQ ngoài trời.</p>
+                `,
+                tableRows: [
+                    { id: 't5-worship', name: 'Phòng Thờ trang nghiêm', dims: '5,6m × 5,2m', area: '29,12 m²', color: 'text-amber-800' },
+                    { id: 't5-tech', name: 'Phòng Kỹ thuật (Solar & Server)', dims: '2,7m × 4,3m', area: '11,70 m²', color: 'text-sky-700' },
+                    { id: 'core-elevator', name: 'Thang máy, Thang bộ 2 vế & Sảnh', dims: '6,5m × 4,3m', area: '27,95 m²', color: 'text-slate-700' },
+                    { id: 't5-yard', name: 'Sân phơi mái kính & Sân BBQ', dims: '7,8m × 6,0m', area: '46,80 m²', color: 'text-emerald-700' },
+                    { id: 't5-terrace', name: 'Sân thượng cây cảnh mặt chính', dims: 'Đua 1,4m / 1,3m', area: '18,13 m²', color: 'text-emerald-600' }
+                ],
+                rooms: {
+                    't5-worship': {
+                        title: 'Phòng Thờ Trang Nghiêm (Tầng 5)',
+                        area: '29,12 m²',
+                        dims: '5,6m × 5,2m',
+                        desc: 'Có cửa ra vào từ sảnh chung và cửa mở ra sân thượng cây cảnh phía trước, tách biệt trang nghiêm.',
+                        features: [
+                            '<strong>Cửa vào từ sảnh chung & cửa sân thượng:</strong> Cánh mở 90° rõ ràng, không gian thanh tịnh.'
+                        ]
+                    },
+                    't5-tech': {
+                        title: 'Phòng Kỹ Thuật Chuyên Dụng (Solar & Server)',
+                        area: '11,70 m²',
+                        dims: '2,7m × 4,3m',
+                        desc: 'Có cửa mở 90° từ hành lang chung, chứa Inverter & Pin lưu trữ năng lượng mặt trời, tủ Rack Server/NAS/Camera.',
+                        features: [
+                            '<strong>Cửa kỹ thuật mở 90°:</strong> Thuận tiện bảo trì hệ thống điện mặt trời và server.'
+                        ]
+                    },
+                    't5-yard': {
+                        title: 'Sân Phơi Mái Kính & Sân Chơi BBQ Ngoài Trời',
+                        area: '46,80 m²',
+                        dims: '7,8m × 6,0m',
+                        desc: 'Có lối mở từ khu hành lang/thang ra sân phơi mái kính và sân chơi BBQ ngoài trời.',
+                        features: [
+                            '<strong>Lối ra sân phơi & sân BBQ:</strong> Cửa mở rộng rãi kết nối không gian ngoài trời.'
+                        ]
+                    },
+                    't5-terrace': {
+                        title: 'Sân Thượng Cây Cảnh Mặt Chính',
+                        area: '18,13 m²',
+                        dims: 'Đua 1,4m & 1,3m',
+                        desc: 'Khoảng sân cây xanh phía trước Phòng Thờ.',
+                        features: [
+                            '<strong>Tiểu cảnh & cây xanh:</strong> Tạo sự thanh tịnh và mát mẻ.'
+                        ]
+                    },
+                    'core-elevator': {
+                        title: 'Thang Máy, Thang Bộ 2 Vế & Sảnh Chung Tầng 5',
+                        area: '27,95 m²',
+                        dims: '6,5m × 4,3m',
+                        desc: 'Đưa người dùng lên tận Tầng 5 thuận tiện cho Phòng Thờ, Phòng Kỹ thuật và sân ngoài trời.',
+                        features: [
+                            '<strong>Thang máy & thang 2 vế đồng bộ:</strong> Kết nối an toàn lên tầng cao nhất.'
+                        ]
+                    }
+                },
+                renderSVG: () => `
+                    <rect x="140" y="105" width="390" height="870" fill="#ecfdf5" fill-opacity="0.35" stroke="#0f172a" stroke-width="2"/>
+                    <rect id="zone-t5-terrace" class="room-zone" onclick="selectRoom('t5-terrace')" x="140" y="105" width="390" height="110" fill="#dcfce7" fill-opacity="0.5" stroke="#16a34a"/>
+                    <rect id="zone-t5-worship" class="room-zone active" onclick="selectRoom('t5-worship')" x="144" y="215" width="180" height="255" fill="#fef3c7" fill-opacity="0.55" stroke="#b45309" stroke-width="1.5"/>
+                    <rect id="zone-t5-terrace2" class="room-zone" onclick="selectRoom('t5-terrace')" x="327" y="215" width="199" height="255" fill="#dcfce7" fill-opacity="0.5" stroke="#16a34a"/>
+ <rect id="zone-t5-tech" class="room-zone" onclick="selectRoom('t5-tech')" x="390" y="470" width="136" height="215" fill="#e0f2fe" fill-opacity="0.65" stroke="#0284c7" stroke-width="1.5"/>
+                    <rect id="zone-t5-yard" class="room-zone" onclick="selectRoom('t5-yard')" x="140" y="685" width="390" height="290" fill="#f0fdf4" fill-opacity="0.5" stroke="#15803d" stroke-dasharray="6 3"/>
+
+                        <circle cx="180" cy="145" r="14" fill="url(#plant-grad)"/>
+                        <circle cx="260" cy="145" r="16" fill="url(#plant-grad)"/>
+                        <circle cx="350" cy="145" r="14" fill="url(#plant-grad)"/>
+                        <circle cx="440" cy="145" r="16" fill="url(#plant-grad)"/>
+                    </g>
+
+                    <rect x="136" y="215" width="8" height="470" fill="url(#wall-hatch)" stroke="#0f172a" stroke-width="1.5"/>
+                    <rect x="144" y="212" width="180" height="6" fill="#334155"/>
+                    <rect x="321" y="215" width="6" height="255" fill="#334155"/>
+                    <rect x="144" y="468" width="385" height="5" fill="#334155"/>
+                    <rect x="523" y="470" width="7" height="215" fill="#334155"/>
+                    <rect x="144" y="682" width="386" height="6" fill="#334155"/>
+
+                    <g pointer-events="none">
+ <text x="425" y="400" text-anchor="middle" font-size="9.5" font-weight="700" fill="#14532d">SÂN THƯỢNG MỞ RỘNG ~37,5 m²</text>
+ </g>
+ <!-- LỚP CỬA RA VÀO TẦNG 5 -->
+                    
+                        <!-- Lối mở ra Sân chơi BBQ & Sân phơi -->
+                    </g>
+
+                    <g pointer-events="none">
+                        <g transform="translate(240, 398)">
+                            <rect x="-78" y="-18" width="156" height="36" rx="6" fill="#ffffff" fill-opacity="0.94" stroke="#b45309"/>
+                            <text x="0" y="-3" text-anchor="middle" font-size="10.5" font-weight="700" fill="#78350f">PHÒNG THỜ TẦNG 5</text>
+                            <text x="0" y="10" text-anchor="middle" font-size="9" font-weight="600" fill="#b45309">3,6m × 4,2m (15,12 m²)</text>
+                        </g>
+                        <g transform="translate(458, 635)">
+                            <rect x="-62" y="-18" width="124" height="34" rx="5" fill="#0f172a" fill-opacity="0.88"/>
+                            <text x="0" y="-3" text-anchor="middle" font-size="8.8" font-weight="700" fill="#38bdf8">P. KỸ THUẬT</text>
+                            <text x="0" y="9" text-anchor="middle" font-size="7.5" fill="#ffffff">Solar & Server</text>
+                        </g>
+                        <g transform="translate(335, 910)">
+                            <rect x="-115" y="-18" width="230" height="36" rx="6" fill="#ffffff" fill-opacity="0.92" stroke="#15803d"/>
+                            <text x="0" y="-3" text-anchor="middle" font-size="10.5" font-weight="700" fill="#14532d">SÂN PHƠI & SÂN CHƠI NGOÀI TRỜI</text>
+                            <text x="0" y="10" text-anchor="middle" font-size="9" font-weight="600" fill="#15803d">7,8m × 6,0m (46,80 m²)</text>
+                        </g>
+                    </g>
+                `
+            }
+        };
+
+        [2, 3].forEach(fl => {
+            const p = 't' + fl + '-', o = floorsDatabase[fl];
+            const m = p + (fl === 2 ? 'master' : 'bed1'), b = p + 'bed2';
+            [[m, '38,32 m²', 'Mở rộng dạng chữ L: thêm góc 2,2×2,4m có cửa sổ hướng Nam – Tây Nam (cạnh 4–1) lấy sáng, gió. Tủ quần áo và tủ tiện ích (khăn, chăn gối) dọc tường sảnh, đối diện cửa WC. Không còn phòng thay đồ riêng.'],
+             [b, '38,52 m²', 'Mở rộng ra phần đua cạnh 4–1: cửa sổ hướng Nam – Tây Nam, bàn làm việc chữ L (một cạnh sát cửa sổ, một cạnh sát tường sảnh). Mặt hậu chỉ còn cửa sổ nhỏ, không ban công. Cửa phòng lệch cửa Master khoảng 1,3m.']].forEach(([id, a, d]) => {
+                const r = o.tableRows.find(x => x.id === id); r.dims = 'dạng chữ L'; r.area = a;
+                Object.assign(o.rooms[id], { dims: 'dạng chữ L', area: a, desc: d });
+            });
+            o.techNote += '<p>• <strong>V4:</strong> bỏ phòng thay đồ và hốc tủ; ban công phải còn 16,51 m², đặt dàn nóng sau lam; hai cửa phòng ngủ lệch nhau.</p>';
+        });
+        floorsDatabase[1].techNote += '<p>• <strong>V5:</strong> vế thang dài 2,64m (10 mặt bậc) cho tầng cao 3,9m; thêm cửa sổ lấy sáng ở sảnh. </p><p>• <strong>V4:</strong> cửa hông dời xuống gần sảnh; ghế dài quay mặt tivi; bếp chữ I, bỏ đảo; WC khách ngoài nhà (góc cạnh 4–1 giáp 1–2) cạnh hầm tự hoại; thang chữ U bao quanh thang máy.</p>';
+        floorsDatabase[4].techNote += '<p>• <strong>V4:</strong> phòng ngủ dự phòng có cửa riêng từ sảnh, không làm WC riêng (dùng WC khu Spa); màn chiếu và loa dời sang tường Đông, xa đầu giường tầng 3; chống thấm Spa 2 lớp, thử nước 48 giờ.</p>';
+        floorsDatabase[5].techNote += '<p>• <strong>V5:</strong> máy giặt đặt cạnh Gen 2 (có cấp và thoát nước); đường cấp nước từ bồn mái xuống theo trục Gen. </p><p>• <strong>V4:</strong> sân phơi hướng Tây nên dùng kính cách nhiệt hoặc mái lam; pin mặt trời hướng Nam, nghiêng khoảng 15–20°; đặt bồn nước mái ở T5.</p>';
+
+        const f5 = floorsDatabase[5];
+        const st = (rows, id, d, a) => { const r = rows.find(x => x.id === id); if (r) { r.dims = d; r.area = a; } };
+        st(f5.tableRows, 't5-worship', '3,6m × 4,2m', '15,12 m²');
+        st(f5.tableRows, 't5-terrace', 'dạng chữ L (7,8×2,2m + 4,0×5,1m)', '37,5 m²');
+        Object.assign(f5.rooms['t5-worship'], { dims: '3,6m × 4,2m', area: '15,12 m²',
+            desc: 'Bàn thờ dựa tường chung cạnh 2–3, sau lưng không có WC, thang hay Gen. Khoảng lễ sâu 1,5–1,8m, cửa kính ra sân thượng cho giỗ đông người.',
+            features: ['<strong>Cách âm:</strong> sàn nổi, không đặt loa karaoke ngay bên dưới.', '<strong>Cửa:</strong> mở sang sân thượng, không đối thẳng cửa WC.'] });
+        if (f5.rooms['t5-terrace']) Object.assign(f5.rooms['t5-terrace'], { dims: 'dạng chữ L', area: '37,5 m²',
+            desc: 'Gộp phần phòng đọc đã bỏ vào sân thượng, hướng Đông – Đông Nam, có pergola mái lam một phần. Chậu cây nặng đặt phía trong ranh đất, phần đua chỉ đặt tải nhẹ.' });
+        f5.techNote += '<p>• <strong>V6:</strong> phòng thờ 15,12m²; bỏ phòng đọc, mở rộng sân thượng; máy giặt cạnh Gen 2; mái lam che sân phơi; bồn nước mái đặt gần Gen 2.</p>';
+        floorsDatabase[1].techNote += '<p>• <strong>V6:</strong> hầm tự hoại chính ở góc hậu thửa 254 (miệng hút phía sân), đấu nối rãnh sau; Gen 1 nối ống Ø110 dốc ≥2% dọc cạnh 4–1 qua 4 hố ga thăm; Gen 2 nối thẳng; bẫy mỡ riêng cho bếp. Cần kiểm tra cốt đáy rãnh sau và quy định đấu nối.</p>';
+        floorsDatabase[4].techNote += '<p>• <strong>V6:</strong> WC Spa dời sát Gen 2 ở góc hậu.</p>';
+        [2, 3].forEach(fl => { floorsDatabase[fl].techNote += '<p>• <strong>V6:</strong> Gen 1 ở góc Đông–Bắc khối nhà, Gen 2 ở góc hậu; WC lật bố cục, bồn cầu sát Gen, cửa lùa ở vách nam đối diện tủ tiện ích.</p>'; });
+
+        // Hàm dùng chung vẽ mặt bằng Tầng 2 và Tầng 3 (2 phòng ngủ King 2mx2m2 + bàn làm việc + Tivi + WC tắm đứng + cửa mở 90°)
+        function renderBedroomFloorSVG(floorNum) {
+            const r1Key = floorNum === 2 ? 't2-master' : 't3-bed1';
+            const wc1Key = floorNum === 2 ? 't2-wc1' : 't3-wc1';
+            const r2Key = floorNum === 2 ? 't2-bed2' : 't3-bed2';
+            const wc2Key = floorNum === 2 ? 't2-wc2' : 't3-wc2';
+            const balKey = floorNum === 2 ? 't2-balcony' : 't3-balcony';
+            const clKey = floorNum === 2 ? 't2-closet' : 't3-closet';
+            const cl2Key = floorNum === 2 ? 't2-closet2' : 't3-closet2';
+
+            const r1Title = floorNum === 2 ? 'PHÒNG NGỦ MASTER' : 'PHÒNG NGỦ 3';
+            const r2Title = floorNum === 2 ? 'PHÒNG NGỦ 2' : 'PHÒNG NGỦ 4';
+            const wc1Title = floorNum === 2 ? 'WC MASTER' : 'WC P.NGỦ 3';
+            const wc2Title = floorNum === 2 ? 'WC PHÒNG 2' : 'WC P.NGỦ 4';
+
+            return `
+                <rect x="140" y="105" width="390" height="870" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+                <rect id="zone-${balKey}" class="room-zone" onclick="selectRoom('${balKey}')" x="140" y="105" width="390" height="70" fill="#dcfce7" fill-opacity="0.45" stroke="#16a34a"/>
+
+                <!-- Phòng ngủ phía trước (x=140..420, y=175..470) -->
+                <rect id="zone-${r1Key}" class="room-zone active" onclick="selectRoom('${r1Key}')" x="140" y="175" width="280" height="295" fill="#fef3c7" fill-opacity="0.3" stroke="#d97706"/>
+
+                <!-- WC 1 khép kín (x=420..530, y=105..280) -->
+                <rect id="zone-${wc1Key}" class="room-zone" onclick="selectRoom('${wc1Key}')" x="420" y="175" width="110" height="175" fill="url(#tile-grid)" stroke="#0284c7" stroke-width="1.5"/>
+                <rect onclick="selectRoom('${wc1Key}')" class="room-zone" x="420" y="175" width="110" height="175" fill="#e0f2fe" fill-opacity="0.35"/>
+
+                <!-- Sảnh giao thông nối sảnh thang (x=390..465, y=470..685) -->
+
+                <!-- Phòng ngủ phía hậu (x=140..425, y=685..975) -->
+                <rect id="zone-${r2Key}" class="room-zone" onclick="selectRoom('${r2Key}')" x="140" y="685" width="285" height="290" fill="#ede9fe" fill-opacity="0.3" stroke="#7c3aed"/>
+
+                <!-- Ban công mặt phụ (x=465..530, y=470..815) -->
+                <rect onclick="selectRoom('${balKey}')" class="room-zone" x="465" y="470" width="65" height="215" fill="#dcfce7" fill-opacity="0.4" stroke="#16a34a"/>
+
+                <!-- WC 2 khép kín (x=425..530, y=815..975) -->
+                <rect id="zone-${wc2Key}" class="room-zone" onclick="selectRoom('${wc2Key}')" x="425" y="815" width="105" height="160" fill="url(#tile-grid)" stroke="#0284c7" stroke-width="1.5"/>
+                <rect onclick="selectRoom('${wc2Key}')" class="room-zone" x="425" y="815" width="105" height="160" fill="#e0f2fe" fill-opacity="0.35"/>
+                    <!-- V6: WC Master lật bố cục: bồn cầu ngay dưới Gen 1, tắm đứng + lavabo trên dải đua đơn, cửa lùa ở vách nam ra ngách đối diện tủ tiện ích -->
+                    
+                    <!-- Phòng ngủ phía hậu -->
+                    <!-- Thiết bị bên trong WC 2 -->
+                <!-- V4: master mở rộng chữ L (cửa sổ Đông 4–1), tủ dọc tường sảnh, dàn nóng; phòng 2 mở rộng ra phần đua, cửa phòng lệch nhau -->
+                <g pointer-events="none">
+                    
+                    <g><rect x="494" y="690" width="28" height="110" fill="#ddd6fe" stroke="#5b21b6" stroke-width="1.2"/><rect x="450" y="690" width="44" height="26" fill="#ddd6fe" stroke="#5b21b6" stroke-width="1.2"/>
+                    <circle cx="476" cy="742" r="8" fill="#fff" stroke="#5b21b6"/><text x="508" y="748" text-anchor="middle" transform="rotate(90, 508, 748)" font-size="6.5" font-weight="700" fill="#4c1d95">BÀN LÀM VIỆC CHỮ L</text></g>
+                </g>
+                <rect x="526" y="353" width="7" height="117" fill="#38bdf8"/>
+                <rect x="526" y="690" width="7" height="122" fill="#38bdf8"/>
+                <rect x="417" y="468" width="116" height="5" fill="#334155"/>
+                <rect x="462" y="473" width="6" height="209" fill="#334155"/>
+                <rect x="388" y="682" width="145" height="6" fill="#334155"/>
+                <!-- Tường ngăn -->
+                <rect x="136" y="175" width="8" height="804" fill="url(#wall-hatch)" stroke="#0f172a" stroke-width="1.5"/>
+                <rect x="136" y="971" width="394" height="8" fill="url(#wall-hatch)" stroke="#0f172a" stroke-width="1.5"/>
+                <rect x="144" y="468" width="320" height="5" fill="#334155"/>
+                <rect x="144" y="682" width="320" height="5" fill="#334155"/>
+                <rect x="417" y="175" width="6" height="178" fill="#334155"/>
+                <rect x="417" y="348" width="102" height="6" fill="#334155"/>
+                <rect x="422" y="812" width="6" height="160" fill="#334155"/>
+                <rect x="422" y="812" width="97" height="6" fill="#334155"/>
+                <rect x="526" y="175" width="7" height="178" fill="#92400e"/>
+                <rect x="526" y="812" width="7" height="163" fill="#92400e"/>
+                <rect x="144" y="172" width="273" height="6" fill="#38bdf8"/>
+                <rect x="250" y="971" width="70" height="8" fill="#38bdf8"/>
+
+                <!-- LỚP CỬA RA VÀO PHÒNG NGỦ & WC KHÉP KÍN (CÁNH MỞ 90° + CUNG QUÉT NÉT ĐỨT) -->
+                
+
+                <g pointer-events="none">
+                    <g transform="translate(275, 395)">
+                        <rect x="-85" y="-20" width="170" height="38" rx="6" fill="#ffffff" fill-opacity="0.92" stroke="#d97706"/>
+                        <text x="0" y="-4" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">${r1Title}</text>
+                        <text x="0" y="11" text-anchor="middle" font-size="9.5" font-weight="600" fill="#b45309">38,32 m² (dạng chữ L)</text>
+                    </g>
+                    <g transform="translate(474, 326)">
+                        <rect x="-46" y="-16" width="92" height="32" rx="4" fill="#0f172a" fill-opacity="0.82"/>
+                        <text x="0" y="-2" text-anchor="middle" font-size="8.5" font-weight="700" fill="#38bdf8">${wc1Title}</text>
+                        <text x="0" y="10" text-anchor="middle" font-size="7.5" fill="#ffffff">2,2m × 3,5m (7,7m²)</text>
+                    </g>
+                    <g transform="translate(275, 910)">
+                        <rect x="-82" y="-20" width="164" height="38" rx="6" fill="#ffffff" fill-opacity="0.92" stroke="#7c3aed"/>
+                        <text x="0" y="-4" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">${r2Title}</text>
+                        <text x="0" y="11" text-anchor="middle" font-size="9.5" font-weight="600" fill="#6d28d9">38,52 m² (dạng chữ L)</text>
+                    </g>
+                    <g transform="translate(477, 895)">
+                        <rect x="-45" y="-16" width="90" height="32" rx="4" fill="#0f172a" fill-opacity="0.82"/>
+                        <text x="0" y="-2" text-anchor="middle" font-size="8.5" font-weight="700" fill="#38bdf8">${wc2Title}</text>
+                        <text x="0" y="10" text-anchor="middle" font-size="7.5" fill="#ffffff">2,1m × 3,2m (6,7m²)</text>
+                    </g>
+                </g>
+            `;
+        }
+
+        // Chuyển đổi Tầng 1 - Tầng 5
+        function selectFloor(floorNum) {
+            activeFloor = floorNum;
+            const floorObj = floorsDatabase[floorNum];
+            if (!floorObj) return;
+
+            // Cập nhật trạng thái nút chọn tầng
+            document.querySelectorAll('.floor-btn').forEach(btn => {
+                btn.classList.remove('bg-sky-600', 'text-white', 'shadow-xs');
+                btn.classList.add('bg-slate-800', 'text-slate-300', 'hover:bg-slate-700');
+            });
+            const activeBtn = document.getElementById('floor-btn-' + floorNum);
+            activeBtn.classList.remove('bg-slate-800', 'text-slate-300', 'hover:bg-slate-700');
+            activeBtn.classList.add('bg-sky-600', 'text-white', 'shadow-xs');
+
+            // Cập nhật badge diện tích trên thanh header bản vẽ
+            document.getElementById('current-floor-badge').textContent = floorObj.badge;
+
+            // Render nội dung SVG của tầng tương ứng
+            document.getElementById('dynamic-floor-content').innerHTML = floorObj.renderSVG();
+            // Cập nhật lại trạng thái Layers hiện tại (nếu user đã tắt Furniture, Doors hoặc MEP)
+            toggleLayer('furniture');
+            toggleLayer('doors');
+            toggleLayer('mep');
+            toggleLayer('boundary');
+            toggleLayer('dims');
+
+            // Render bảng diện tích tầng bên cột phải
+            document.getElementById('table-floor-title').innerHTML = `
+                <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                Bảng Thống Kê Diện Tích Tầng ${floorNum}
+            `;
+            document.getElementById('floor-total-label').textContent = floorObj.totalLabel;
+            document.getElementById('floor-total-area').textContent = floorObj.totalArea;
+
+            const tbody = document.getElementById('floor-area-tbody');
+            tbody.innerHTML = floorObj.tableRows.map(row => `
+                <tr class="hover:bg-slate-50 cursor-pointer" onclick="selectRoom('${row.id}')">
+                    <td class="py-2 font-sans font-medium ${row.color}">${row.name}</td>
+                    <td class="py-2 text-slate-500">${row.dims}</td>
+                    <td class="py-2 text-right font-semibold ${row.color}">${row.area}</td>
+                </tr>
+            `).join('');
+
+            // Render nút chọn nhanh các phòng của tầng
+            const quickBtns = document.getElementById('quick-room-buttons');
+            quickBtns.innerHTML = Object.keys(floorObj.rooms).map(rKey => `
+                <button onclick="selectRoom('${rKey}')" class="px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200">
+                    ${floorObj.rooms[rKey].title.split('(')[0].trim()}
+                </button>
+            `).join('');
+
+            // Ẩn/hiện Card Chi tiết không gian & Lưu ý kỹ thuật theo yêu cầu từng tầng
+            const inspCard = document.getElementById('room-inspector-card');
+            const techNoteCard = document.getElementById('floor-tech-note');
+            if (floorNum === 1 || floorNum === 2 || floorNum === 3) {
+                inspCard.style.display = 'none';
+                techNoteCard.style.display = 'none';
+            } else {
+                inspCard.style.display = 'block';
+                techNoteCard.style.display = 'block';
+                techNoteCard.innerHTML = floorObj.techNote;
+                selectRoom(floorObj.defaultRoom);
+            }
+        }
+
+        // Chọn phòng trên bản vẽ 2D
+        function selectRoom(roomKey) {
+            const floorObj = floorsDatabase[activeFloor];
+            const data = floorObj && floorObj.rooms[roomKey];
+            if (!data) return;
+
+            document.querySelectorAll('.room-zone').forEach(el => el.classList.remove('active'));
+            const activeZone = document.getElementById('zone-' + roomKey);
+            if (activeZone) activeZone.classList.add('active');
+
+            document.getElementById('insp-floor-tag').textContent = `CHI TIẾT KHÔNG GIAN • TẦNG ${activeFloor}`;
+            document.getElementById('insp-title').textContent = data.title;
+            document.getElementById('insp-area').textContent = data.area;
+            document.getElementById('insp-dims').textContent = data.dims;
+            document.getElementById('insp-desc').textContent = data.desc;
+
+            const ul = document.getElementById('insp-features');
+            ul.innerHTML = data.features.map(f => `
+                <li class="flex items-start gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+                    <span class="w-1.5 h-1.5 rounded-full bg-sky-500 mt-1.5 shrink-0"></span>
+                    <span>${f}</span>
+                </li>
+            `).join('');
+        }
+
+        // Bật / tắt các lớp Layers trên bản vẽ 2D
+        function toggleLayer(layerName) {
+            const checkbox = document.getElementById('layer-' + layerName);
+            const targetGroup = document.getElementById('group-' + layerName);
+            if (targetGroup && checkbox) {
+                targetGroup.style.display = checkbox.checked ? 'inline' : 'none';
+            }
+        }
+
+        // Phóng to / Thu nhỏ bản vẽ SVG
+        let currentZoom = 1;
+        function zoomSVG(factor) {
+            currentZoom = Math.min(Math.max(currentZoom * factor, 0.7), 2.0);
+            document.getElementById('floorplan-svg').style.transform = `scale(${currentZoom})`;
+        }
+        function resetSVGZoom() {
+            currentZoom = 1;
+            document.getElementById('floorplan-svg').style.transform = `scale(1)`;
+        }
+
+        // =========================================================================
+        // 2. CHUYỂN ĐỔI GIỮA 3 TABS
+        // =========================================================================
+        let threeInitialized = false;
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-sky-600', 'text-white', 'shadow-sm', 'font-semibold');
+                btn.classList.add('text-slate-300', 'hover:text-white', 'hover:bg-slate-700/50', 'font-medium');
+            });
+
+            document.getElementById(tabId).classList.remove('hidden');
+            const activeBtn = document.getElementById('btn-' + tabId);
+            activeBtn.classList.remove('text-slate-300', 'hover:text-white', 'hover:bg-slate-700/50', 'font-medium');
+            activeBtn.classList.add('bg-sky-600', 'text-white', 'shadow-sm', 'font-semibold');
+
+            if (tabId === 'tab-3d') {
+                if (!threeInitialized) {
+                    initThreeJS();
+                    threeInitialized = true;
+                } else {
+                    resizeThreeJS();
+                }
+            }
+        }
+
+        // =========================================================================
+        // 3. MÔ HÌNH KIẾN TRÚC 3D TƯƠNG TÁC (THREE.JS — THỬA 253 • 5 TẦNG)
+        // =========================================================================
+        let scene, camera, renderer, buildingGroup, roofGroup;
+        let isNightMode = false;
+        let isCutaway = false;
+        let ambientLight, dirLight, ledLights = [], windowMaterials = [];
+        let spherical = { radius: 34, theta: 0.72, phi: 1.12 };
+        let targetCenter = new THREE.Vector3(0, 8.5, 0);
+
+        function initThreeJS() {
+            const canvas = document.getElementById('three-canvas');
+            const wrapper = document.getElementById('threejs-wrapper');
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xdbeafe);
+            scene.fog = new THREE.FogExp2(0xdbeafe, 0.012);
+
+            camera = new THREE.PerspectiveCamera(42, wrapper.clientWidth / wrapper.clientHeight, 0.1, 200);
+            updateCameraPosition();
+
+            renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+            renderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+            ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+            scene.add(ambientLight);
+
+            dirLight = new THREE.DirectionalLight(0xfffbeb, 0.95);
+            dirLight.position.set(22, 35, 24);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 2048;
+            dirLight.shadow.mapSize.height = 2048;
+            const d = 22;
+            dirLight.shadow.camera.left = -d;
+            dirLight.shadow.camera.right = d;
+            dirLight.shadow.camera.top = d;
+            dirLight.shadow.camera.bottom = -d;
+            scene.add(dirLight);
+
+            createEnvironment();
+
+            buildingGroup = new THREE.Group();
+            roofGroup = new THREE.Group();
+            build5StoryHouse(buildingGroup, roofGroup);
+            scene.add(buildingGroup);
+            scene.add(roofGroup);
+
+            setupOrbitControls(canvas);
+            window.addEventListener('resize', resizeThreeJS);
+            animate3D();
+        }
+
+        function createEnvironment() {
+            const ground = new THREE.Mesh(
+                new THREE.PlaneGeometry(120, 120),
+                new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.9 })
+            );
+            ground.rotation.x = -Math.PI / 2;
+            ground.receiveShadow = true;
+            scene.add(ground);
+
+            // Đường mặt tiền chính (Cạnh 3-4: Phía +Z)
+            const roadMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
+            const roadMain = new THREE.Mesh(new THREE.PlaneGeometry(120, 12), roadMat);
+            roadMain.rotation.x = -Math.PI / 2;
+            roadMain.position.set(0, 0.02, 16);
+            roadMain.receiveShadow = true;
+            scene.add(roadMain);
+
+            // Khu đất sân vườn thửa 254 bên cạnh (Cạnh 4-1: Phía +X)
+            const gardenMat = new THREE.MeshStandardMaterial({ color: 0x86efac, roughness: 0.9 });
+            const gardenYard = new THREE.Mesh(new THREE.PlaneGeometry(24, 32), gardenMat);
+            gardenYard.rotation.x = -Math.PI / 2;
+            gardenYard.position.set(15.5, 0.03, -1);
+            gardenYard.receiveShadow = true;
+            scene.add(gardenYard);
+
+            // Rãnh thoát nước 1,0m phía hậu (Cạnh 1-2: Phía -Z)
+            const drainMesh = new THREE.Mesh(
+                new THREE.BoxGeometry(8.5, 0.08, 1.0),
+                new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.3 })
+            );
+            drainMesh.position.set(-0.65, 0.04, -9.2);
+            scene.add(drainMesh);
+
+            // Vỉa hè quanh nhà
+            const sidewalk = new THREE.Mesh(
+                new THREE.BoxGeometry(11, 0.15, 21),
+                new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.8 })
+            );
+            sidewalk.position.set(0, 0.075, 0.5);
+            sidewalk.receiveShadow = true;
+            scene.add(sidewalk);
+            // V5: bãi đỗ xe + WC khách + hầm tự hoại trên thửa 254 (x: +X là cạnh 4-1)
+            const mk = (w, h, d, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 })); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; scene.add(m); return m; };
+            mk(4.5, 0.04, 15.8, 0xcbd5e1, 4.98, 0.05, -0.7);
+            mk(2.0, 1.4, 4.8, 0x64748b, 4.02, 0.75, 3.6);
+            [[5.76, 5.1], [6.56, 5.1], [5.76, 3.0], [6.56, 3.0]].forEach(p => mk(0.7, 1.0, 1.8, 0xf59e0b, p[0], 0.55, p[1]));
+            mk(1.6, 2.6, 2.0, 0xe0f2fe, 3.48, 1.3, -7.62);
+            mk(2.6, 0.06, 2.0, 0x94a3b8, 5.3, 0.06, -7.62);
+        }
+
+        function build5StoryHouse(group, rGroup) {
+            // Đất Tầng 1: rộng X = 6.5m, dài Z = 16.0m.
+            // Đua mặt chính (+Z) = 1.4m, đua mặt phụ (+X) = 1.3m -> Sàn Tầng 2-5 = 7.8m x 17.4m.
+            const wallWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
+            const frameAccentMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.35 });
+            const darkStoneMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6 });
+            const woodLouverMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.45, metalness: 0.2 });
+            const plantMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.8 });
+            const solarMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.25, metalness: 0.5 });
+
+            const glassMat = new THREE.MeshPhysicalMaterial({
+                color: 0x7dd3fc,
+                transparent: true,
+                opacity: 0.62,
+                roughness: 0.1,
+                emissive: 0x000000,
+                emissiveIntensity: 0
+            });
+            windowMaterials.push(glassMat);
+
+            const railGlassMat = new THREE.MeshPhysicalMaterial({
+                color: 0xbae6fd,
+                transparent: true,
+                opacity: 0.45,
+                roughness: 0.1
+            });
+
+            // 1. KHỐI ĐẾ TẦNG 1 (6.5m x 3.9m x 16.0m)
+            const t1Mesh = new THREE.Mesh(new THREE.BoxGeometry(6.5, 3.9, 16.0), darkStoneMat);
+            t1Mesh.position.set(-0.65, 1.95 + 0.15, -0.7);
+            t1Mesh.castShadow = true;
+            t1Mesh.receiveShadow = true;
+            group.add(t1Mesh);
+
+            // Cửa kính sảnh Tầng 1
+            const t1GlassFront = new THREE.Mesh(new THREE.BoxGeometry(5.2, 3.1, 0.1), glassMat);
+            t1GlassFront.position.set(-0.8, 1.85, 7.31);
+            group.add(t1GlassFront);
+
+            const t1GlassSide = new THREE.Mesh(new THREE.BoxGeometry(0.1, 3.1, 13.5), glassMat);
+            t1GlassSide.position.set(2.61, 1.85, -0.7);
+            group.add(t1GlassSide);
+
+            // Đèn LED hắt bụng sàn đua 1.4m & 1.3m
+            const ledStripMat = new THREE.MeshBasicMaterial({ color: 0xfef3c7 });
+            const ledFront = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.08, 0.15), ledStripMat);
+            ledFront.position.set(0, 4.02, 8.25);
+            group.add(ledFront);
+
+            const ledSide = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.08, 17.2), ledStripMat);
+            ledSide.position.set(3.45, 4.02, 0);
+            group.add(ledSide);
+
+            const porchLight1 = new THREE.PointLight(0xfbbf24, 0, 12);
+            porchLight1.position.set(0, 3.7, 8.1);
+            group.add(porchLight1);
+            ledLights.push(porchLight1);
+
+            const porchLight2 = new THREE.PointLight(0xfbbf24, 0, 12);
+            porchLight2.position.set(3.3, 3.7, 0);
+            group.add(porchLight2);
+            ledLights.push(porchLight2);
+
+            // 2. KHỐI TẦNG 2, 3, 4 (Đua 1.4m chính & 1.3m phụ -> 7.8m x 17.4m)
+            const floorHeight = 3.4;
+            for (let floor = 0; floor < 3; floor++) {
+                const baseY = 4.05 + floor * floorHeight;
+
+                const slab = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.3, 17.4), wallWhiteMat);
+                slab.position.set(0, baseY + 0.15, 0);
+                slab.castShadow = true;
+                slab.receiveShadow = true;
+                group.add(slab);
+
+                // Tường đặc cạnh 2-3 (trái -X) & cạnh hậu (-Z)
+                const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, floorHeight, 17.4), wallWhiteMat);
+                leftWall.position.set(-3.75, baseY + floorHeight / 2, 0);
+                leftWall.castShadow = true;
+                group.add(leftWall);
+
+                const backWall = new THREE.Mesh(new THREE.BoxGeometry(7.8, floorHeight, 0.3), wallWhiteMat);
+                backWall.position.set(0, baseY + floorHeight / 2, -8.55);
+                backWall.castShadow = true;
+                group.add(backWall);
+
+                // Cửa kính lớn mặt chính (+Z)
+                const frontGlass = new THREE.Mesh(new THREE.BoxGeometry(floor === 2 ? 7.2 : 5.3, floorHeight - 0.35, 0.12), glassMat);
+                frontGlass.position.set(floor === 2 ? 0 : -1.0, baseY + floorHeight / 2, 7.3);
+                group.add(frontGlass);
+
+                const frontRail = new THREE.Mesh(new THREE.BoxGeometry(floor === 2 ? 7.5 : 7.7, 1.05, 0.08), railGlassMat);
+                frontRail.position.set(0, baseY + 0.8, 8.65);
+                group.add(frontRail);
+
+                // Bồn cây xanh mặt chính
+                for (let px = -3.2; px <= 1.0; px += 0.9) {
+                    const bush = new THREE.Mesh(new THREE.SphereGeometry(0.35, 10, 10), plantMat);
+                    bush.scale.set(1.2, 0.75, 0.9);
+                    bush.position.set(px, baseY + 0.7, 8.48);
+                    group.add(bush);
+                }
+
+                // Mặt phụ (+X): Lam nhôm che WC Tầng 2-3 (nhịp trước) & WC/Spa Tầng 2-4 (nhịp sau)
+                if (floor < 2) {
+                    buildLouverBlock(group, 3.85, baseY, 5.55, 2.2, floorHeight, 3.5, woodLouverMat, wallWhiteMat);
+                }
+                buildLouverBlock(group, 3.85, baseY, -7.1, 2.1, floorHeight, 3.2, woodLouverMat, wallWhiteMat);
+
+                // Vách kính cầu thang ở giữa mặt phụ
+                const stairGlass = new THREE.Mesh(new THREE.BoxGeometry(0.12, floorHeight, 9.2), glassMat);
+                stairGlass.position.set(3.84, baseY + floorHeight / 2, -0.8);
+                group.add(stairGlass);
+
+                const sideRail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.05, 4.3), railGlassMat);
+                sideRail.position.set(3.88, baseY + 0.8, -0.75);
+                group.add(sideRail);
+            }
+
+            // 3. TẦNG 5 (Phòng Thờ phía trước, Phòng Kỹ thuật ở giữa, Sân phơi/BBQ phía sau)
+            const t5BaseY = 4.05 + 3 * floorHeight;
+            const t5Slab = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.3, 17.4), wallWhiteMat);
+            t5Slab.position.set(0, t5BaseY + 0.15, 0);
+            t5Slab.castShadow = true;
+            group.add(t5Slab);
+
+            // Khối xây Phòng Thờ + Phòng Kỹ thuật (từ z = -1.75 đến z = +6.5)
+            const t5RoomBlock = new THREE.Mesh(new THREE.BoxGeometry(3.6, floorHeight, 5.1), frameAccentMat);
+ t5RoomBlock.position.set(-2.02, t5BaseY + floorHeight / 2, 3.95);
+ const t5CoreBlock = new THREE.Mesh(new THREE.BoxGeometry(7.64, floorHeight, 4.3), frameAccentMat);
+ t5CoreBlock.position.set(0, t5BaseY + floorHeight / 2, -0.75); t5CoreBlock.castShadow = true; group.add(t5CoreBlock);
+            t5RoomBlock.castShadow = true;
+            group.add(t5RoomBlock);
+
+            // Cửa kính Phòng Thờ nhìn ra sân thượng trước
+            const worshipGlass = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.6, 0.12), glassMat);
+ worshipGlass.position.set(-2.0, t5BaseY + 1.5, 6.52);
+            group.add(worshipGlass);
+            // V6: pergola mái lam một phần trên sân thượng mở rộng
+            for (let pz = 1.7; pz <= 6.3; pz += 0.6) { const sl = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.06, 0.14), woodLouverMat); sl.position.set(1.8, t5BaseY + 2.9, pz); sl.castShadow = true; group.add(sl); }
+
+            // Lan can kính bao quanh sân thượng trước & sân chơi sau Tầng 5
+            const t5FrontRail = new THREE.Mesh(new THREE.BoxGeometry(7.7, 1.05, 0.08), railGlassMat);
+            t5FrontRail.position.set(0, t5BaseY + 0.8, 8.65);
+            group.add(t5FrontRail);
+
+            const t5BackRail = new THREE.Mesh(new THREE.BoxGeometry(7.7, 1.05, 0.08), railGlassMat);
+            t5BackRail.position.set(0, t5BaseY + 0.8, -8.65);
+            group.add(t5BackRail);
+
+            // 4. HỆ MÁI & GIÀN PIN NĂNG LƯỢNG MẶT TRỜI (Đưa vào roofGroup để có thể ẩn khi Cắt lớp)
+            const roofY = t5BaseY + floorHeight;
+            const roofSlab = new THREE.Mesh(new THREE.BoxGeometry(3.7, 0.35, 5.2), wallWhiteMat);
+ roofSlab.position.set(-2.02, roofY + 0.18, 3.95);
+            roofSlab.castShadow = true;
+            rGroup.add(roofSlab);
+            const roofSlab2 = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.35, 4.5), wallWhiteMat);
+            roofSlab2.position.set(0, roofY + 0.18, -0.75); roofSlab2.castShadow = true; rGroup.add(roofSlab2);
+            // V6: bồn nước mái đặt gần Gen 2 (x≈3,0; z≈-7,9)
+            const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 1.2, 20), new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.5 }));
+            tank.position.set(3.0, roofY + 0.9, -7.9); tank.castShadow = true; rGroup.add(tank);
+
+            // Mái kính sân phơi phía sau
+            for (let lz = -3.0; lz >= -8.4; lz -= 0.55) { const ls = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.05, 0.2), woodLouverMat); ls.position.set(0, roofY + 0.1, lz); rGroup.add(ls); }
+
+            // Giàn tấm Pin Năng Lượng Mặt Trời trên mái
+            [[0, 6.8, -1.5], [0, 6.8, 0.7], [-2.02, 3.4, 2.9], [-2.02, 3.4, 5.1]].forEach(([px, pw, sz]) => {
+            const panel = new THREE.Mesh(new THREE.BoxGeometry(pw, 0.1, 1.8), solarMat);
+            panel.position.set(px, roofY + 0.65, sz); panel.rotation.x = 0.22; panel.castShadow = true; rGroup.add(panel);
+            });
+        }
+
+        function buildLouverBlock(group, outerX, baseY, centerZ, widthX, heightY, lengthZ, louverMat, wallMat) {
+            const coreWall = new THREE.Mesh(new THREE.BoxGeometry(widthX - 0.25, heightY - 0.1, lengthZ - 0.1), wallMat);
+            coreWall.position.set(outerX - widthX / 2 - 0.12, baseY + heightY / 2, centerZ);
+            coreWall.castShadow = true;
+            group.add(coreWall);
+
+            const step = 0.22;
+            const startZ = centerZ - lengthZ / 2 + 0.12;
+            const endZ = centerZ + lengthZ / 2 - 0.12;
+            const barGeo = new THREE.BoxGeometry(0.14, heightY - 0.05, 0.06);
+
+            for (let z = startZ; z <= endZ; z += step) {
+                const bar = new THREE.Mesh(barGeo, louverMat);
+                bar.position.set(outerX, baseY + heightY / 2, z);
+                bar.castShadow = true;
+                group.add(bar);
+            }
+        }
+
+        // Bật / tắt chế độ Cắt lớp Mái xem không gian Tầng 5
+        function toggleCutaway3D() {
+            if (!threeInitialized) return;
+            isCutaway = !isCutaway;
+            roofGroup.visible = !isCutaway;
+            const label = document.getElementById('label-cutaway');
+            label.textContent = isCutaway ? 'Hiển thị lại Mái & Pin Solar' : 'Cắt lớp Mái & Tường (Xem Tầng 5)';
+            if (isCutaway) {
+                setCameraPreset('top');
+            }
+        }
+
+        // Chuyển đổi chế độ Ban Ngày / Ban Đêm
+        function toggleDayNight3D() {
+            if (!threeInitialized) return;
+            isNightMode = !isNightMode;
+
+            const btn = document.getElementById('btn-day-night');
+            const label = document.getElementById('label-day-night');
+
+            if (isNightMode) {
+                scene.background = new THREE.Color(0x090d16);
+                scene.fog = new THREE.FogExp2(0x090d16, 0.015);
+                ambientLight.intensity = 0.22;
+                dirLight.intensity = 0.25;
+                dirLight.color.setHex(0x64748b);
+
+                windowMaterials.forEach(mat => {
+                    mat.emissive.setHex(0xf59e0b);
+                    mat.emissiveIntensity = 0.55;
+                });
+                ledLights.forEach(light => light.intensity = 2.2);
+
+                btn.classList.remove('bg-amber-500', 'text-slate-950', 'hover:bg-amber-400');
+                btn.classList.add('bg-sky-500', 'text-white', 'hover:bg-sky-400');
+                label.textContent = 'Ban Ngày (Tự nhiên)';
+            } else {
+                scene.background = new THREE.Color(0xdbeafe);
+                scene.fog = new THREE.FogExp2(0xdbeafe, 0.012);
+                ambientLight.intensity = 0.65;
+                dirLight.intensity = 0.95;
+                dirLight.color.setHex(0xfffbeb);
+
+                windowMaterials.forEach(mat => {
+                    mat.emissive.setHex(0x000000);
+                    mat.emissiveIntensity = 0;
+                });
+                ledLights.forEach(light => light.intensity = 0);
+
+                btn.classList.remove('bg-sky-500', 'text-white', 'hover:bg-sky-400');
+                btn.classList.add('bg-amber-500', 'text-slate-950', 'hover:bg-amber-400');
+                label.textContent = 'Ban Đêm (Bật LED)';
+            }
+        }
+
+        function setCameraPreset(preset) {
+            if (!threeInitialized) return;
+            if (preset === 'corner') {
+                spherical = { radius: 34, theta: 0.72, phi: 1.12 };
+            } else if (preset === 'front') {
+                spherical = { radius: 30, theta: 0.05, phi: 1.25 };
+            } else if (preset === 'side') {
+                spherical = { radius: 33, theta: 1.52, phi: 1.25 };
+            } else if (preset === 'top') {
+                spherical = { radius: 38, theta: 0.75, phi: 0.58 };
+            }
+            updateCameraPosition();
+        }
+
+        function updateCameraPosition() {
+            const x = targetCenter.x + spherical.radius * Math.sin(spherical.phi) * Math.sin(spherical.theta);
+            const y = targetCenter.y + spherical.radius * Math.cos(spherical.phi);
+            const z = targetCenter.z + spherical.radius * Math.sin(spherical.phi) * Math.cos(spherical.theta);
+            camera.position.set(x, Math.max(y, 1.5), z);
+            camera.lookAt(targetCenter);
+        }
+
+        function setupOrbitControls(domElement) {
+            let isDragging = false;
+            let prevX = 0, prevY = 0;
+
+            domElement.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                prevX = e.clientX;
+                prevY = e.clientY;
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                const dx = e.clientX - prevX;
+                const dy = e.clientY - prevY;
+                prevX = e.clientX;
+                prevY = e.clientY;
+
+                spherical.theta -= dx * 0.007;
+                spherical.phi = Math.min(Math.max(spherical.phi - dy * 0.007, 0.25), 1.48);
+                updateCameraPosition();
+            });
+
+            window.addEventListener('mouseup', () => isDragging = false);
+
+            domElement.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    isDragging = true;
+                    prevX = e.touches[0].clientX;
+                    prevY = e.touches[0].clientY;
+                }
+            }, { passive: true });
+
+            domElement.addEventListener('touchmove', (e) => {
+                if (!isDragging || e.touches.length !== 1) return;
+                const dx = e.touches[0].clientX - prevX;
+                const dy = e.touches[0].clientY - prevY;
+                prevX = e.touches[0].clientX;
+                prevY = e.touches[0].clientY;
+
+                spherical.theta -= dx * 0.008;
+                spherical.phi = Math.min(Math.max(spherical.phi - dy * 0.008, 0.25), 1.48);
+                updateCameraPosition();
+            }, { passive: true });
+
+            domElement.addEventListener('touchend', () => isDragging = false);
+
+            domElement.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                spherical.radius = Math.min(Math.max(spherical.radius + e.deltaY * 0.02, 16), 60);
+                updateCameraPosition();
+            }, { passive: false });
+        }
+
+        function resizeThreeJS() {
+            if (!threeInitialized) return;
+            const wrapper = document.getElementById('threejs-wrapper');
+            if (!wrapper || wrapper.clientWidth === 0) return;
+            camera.aspect = wrapper.clientWidth / wrapper.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
+        }
+
+        function animate3D() {
+            requestAnimationFrame(animate3D);
+            if (renderer && scene && camera) {
+                renderer.render(scene, camera);
+            }
+        }
+
+        // Khởi tạo mặc định chọn Tầng 2 khi tải trang
+        window.onload = function() {
+            selectFloor(2);
+        };
+    </script>
+</body>
+</html>
